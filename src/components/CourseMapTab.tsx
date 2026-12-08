@@ -11,8 +11,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  COURSE_TRACK_BOUNDS,
-  COURSE_TRACK_CENTER,
   DEFAULT_COURSE_BOUNDS,
   EVENT_META,
   MAP_POIS,
@@ -32,6 +30,13 @@ interface CourseMapTabProps {
 type LayerMode = 'course' | 'blend' | 'street';
 
 const BOUNDS_STORAGE_KEY = 'cx_worlds_ostend_course_bounds_v3';
+
+// Tight WGS84 bounds around the Ostend Wellington Racecourse & Beach circuit
+const COURSE_TRACK_BOUNDS: L.LatLngBoundsExpression = [
+  [51.2215, 2.8976],
+  [51.2283, 2.9056],
+];
+const COURSE_TRACK_CENTER: L.LatLngExpression = [51.2249, 2.9016];
 
 function loadSavedBounds(): CourseOverlayBounds {
   try {

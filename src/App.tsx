@@ -92,6 +92,8 @@ export default function App() {
       const img = bannerImgRef.current;
       const wrap = bannerWrapRef.current;
       if (!img || !wrap) return;
+      // Only start shifting the image downward once the banner's top edge has scrolled
+      // past the top of the viewport, so the rounded top border never exposes background behind it.
       const scrolledPastTop = Math.max(0, -wrap.getBoundingClientRect().top);
       const offset = Math.min(scrolledPastTop * 0.5, 420);
       img.style.transform = `translate3d(0, ${offset}px, 0)`;
@@ -111,6 +113,8 @@ export default function App() {
     };
   }, [activeTab, isIos]);
 
+  // Restore each tab's own scroll position if visited earlier in this session;
+  // otherwise start from the top (or the 16:7 middle banner crop on Android mobile).
   useEffect(() => {
     const isMobileMap = activeTab === 'map' && window.innerWidth < 640;
     const saved = tabScrollRef.current[activeTab];
@@ -126,6 +130,9 @@ export default function App() {
     return () => window.cancelAnimationFrame(raf);
   }, [activeTab, isIos]);
 
+  // Mobile horizontal swipe to switch between tabs.
+  // Works over the bottom floating menu bar on all tabs (including Course Map),
+  // while skipping touches on the Leaflet map itself so map panning still works.
   useEffect(() => {
     const TAB_ORDER: TabId[] = ['schedule', 'riders', 'map', 'travel', 'guide'];
     let startX = 0;
@@ -150,6 +157,7 @@ export default function App() {
         }
       }
 
+      // Avoid hijacking edge back/forward browser swipe gestures (within 24px of screen edges)
       const x = e.touches[0].clientX;
       if (!onBottomNav && (x < 24 || x > window.innerWidth - 24)) return;
 
@@ -241,7 +249,7 @@ export default function App() {
 
   const tabs: { id: TabId; label: string; icon: typeof CalendarDays }[] = [
     { id: 'schedule', label: 'Schedule', icon: CalendarDays },
-    { id: 'riders', label: 'Riders', icon: Users },
+    { id: 'riders', label: 'Start List', icon: Users },
     { id: 'map', label: 'Course', icon: MapIcon },
     { id: 'travel', label: 'Travel', icon: Compass },
     { id: 'guide', label: 'Guide', icon: Info },
@@ -249,7 +257,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F1E6] text-slate-900">
-      {/* UCI Rainbow Top Hairline */}
+      {/* Subtle 2.5px UCI Rainbow Top Hairline */}
       <div className="h-[3px] w-full uci-stripe sticky top-0 z-50" />
 
       {/* Panoramic Hero Banner Header (hidden on mobile when viewing Course Map for max screen space) */}
@@ -259,18 +267,18 @@ export default function App() {
         }`}
       >
         <div className="relative overflow-hidden sm:rounded-3xl border-b sm:border border-[#E4DACA] bg-[#FFFDF8] shadow-[0_12px_36px_-18px_rgba(45,36,24,0.16)]">
-          {/* Full-Bleed Coastal Art Deco Banner (half-speed parallax as page closes the window) */}
+          {/* Full-Bleed Crisp Art Deco Banner (half-speed parallax as page closes the window) */}
           <div
             ref={bannerWrapRef}
-            className={`relative w-full bg-[#0E3B52] overflow-hidden ${
+            className={`relative w-full bg-[#144E5E] overflow-hidden ${
               isIos ? 'aspect-[16/7] sm:aspect-[16/5.5] max-h-56' : 'aspect-[1376/768]'
             }`}
           >
             <img
               ref={bannerImgRef}
               src="./hero-banner.jpg"
-              alt="Art Deco poster of cyclo-cross racing over the North Sea beach and Wellington Hippodrome in Ostend, Belgium"
-              className={`absolute inset-0 w-full h-full object-cover object-[center_54%] select-none ${
+              alt="Art Deco poster of cyclo-cross racing on the North Sea beach in Ostend, Belgium"
+              className={`absolute inset-0 w-full h-full object-cover object-[center_42%] select-none ${
                 isIos ? '' : 'will-change-transform'
               }`}
             />
@@ -294,13 +302,13 @@ export default function App() {
                   </span>
                 )}
               </div>
-              <h1 className="font-coastal-deco uppercase tracking-[0.03em] sm:tracking-[0.045em] text-[clamp(22px,6.8vw,31px)] sm:text-[31px] font-semibold text-slate-950 leading-[1.12] mt-1">
-                Ostend Cyclo-cross<span className="hidden sm:inline"> Worlds 2027</span>
+              <h1 className="font-hill-house uppercase whitespace-nowrap tracking-[0.025em] sm:tracking-[0.04em] text-[clamp(24px,7.5vw,32px)] sm:text-[31px] font-normal text-slate-950 leading-[1.12] mt-1">
+                Ostend Cyclo-cross<span className="hidden sm:inline"> Worlds</span>
               </h1>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] sm:text-[13px] font-medium text-slate-500 leading-tight mt-2">
                 <span className="inline-flex items-center gap-1 text-slate-600">
                   <MapPin className="w-3 h-3 text-[#C95D3A]" />
-                  {EVENT_META.venueName}
+                  Wellington Hippodrome &amp; Beach, Ostend
                 </span>
                 <span className="text-slate-300 hidden sm:inline">•</span>
                 <span>{EVENT_META.dateDisplay}</span>
@@ -412,7 +420,6 @@ export default function App() {
           })}
         </div>
       </nav>
-
       {/* iOS Add to Home Screen Guide Modal */}
       {showIosInstallHelp && (
         <div
@@ -429,7 +436,7 @@ export default function App() {
                   Add to home screen
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Install for quick offline access across the Worlds weekend.
+                  Install for quick offline access on race day.
                 </p>
               </div>
               <button

@@ -1,55 +1,54 @@
 import { EVENT_DAYS, EVENT_META, SCHEDULE, type DayId, type ScheduleItem } from '../data/eventData';
 
 /**
- * Parses a YYYY-MM-DD date and HH:MM CET (UTC+1 in January) string into a Date object.
+ * Parses an HH:MM CET (UTC+1 in January) string on a given YYYY-MM-DD date (defaults to opening day).
  */
-export function eventDateTime(dateIso: string, timeHHMM: string): Date {
+export function raceDayDate(timeHHMM: string, dateIso: string = EVENT_META.dateIso): Date {
   return new Date(`${dateIso}T${timeHHMM}:00+01:00`);
 }
 
-export function getBrusselsDateIso(now: Date): string {
+export function getDefaultDayId(now: Date): DayId {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: EVENT_META.ianaTimezone,
+    timeZone: 'Europe/Brussels',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).formatToParts(now);
-  const year = parts.find((p) => p.type === 'year')?.value ?? '2027';
-  const month = parts.find((p) => p.type === 'month')?.value ?? '01';
-  const day = parts.find((p) => p.type === 'day')?.value ?? '29';
-  return `${year}-${month}-${day}`;
-}
-
-export function isEventWeekendActive(now: Date): boolean {
-  const start = eventDateTime(EVENT_META.startDateIso, '08:30');
-  const end = eventDateTime(EVENT_META.endDateIso, '23:59');
-  return now >= start && now <= end;
-}
-
-export function getDefaultDayId(now: Date): DayId {
-  const todayIso = getBrusselsDateIso(now);
+  const todayIso = `${parts.find((p) => p.type === 'year')?.value}-${parts.find((p) => p.type === 'month')?.value}-${parts.find((p) => p.type === 'day')?.value}`;
   const match = EVENT_DAYS.find((d) => d.dateIso === todayIso);
   if (match) return match.id;
-  if (now > eventDateTime(EVENT_META.endDateIso, '23:59')) return 'sun';
+  if (now > raceDayDate('23:59', EVENT_META.endDateIso)) return 'sun';
   return 'sat';
 }
 
-export function formatTimeCET(date: Date): string {
+export function isRaceDay(now: Date): boolean {
+  const start = raceDayDate('00:00', EVENT_META.dateIso);
+  const end = raceDayDate('23:59', EVENT_META.endDateIso);
+  return now >= start && now <= end;
+}
+
+export function isEventActiveOrAfter(now: Date): boolean {
+  const doorsOpen = raceDayDate('08:30', EVENT_META.dateIso);
+  const endOfWeekend = raceDayDate('23:59', EVENT_META.endDateIso);
+  return now >= doorsOpen && now <= endOfWeekend;
+}
+
+export function formatTimeHHMM(date: Date): string {
   return date.toLocaleTimeString('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: EVENT_META.ianaTimezone,
+    timeZone: 'Europe/Brussels',
   });
 }
 
-export function subtractMinutesFromEventTime(
-  dateIso: string,
+export function subtractMinutesFromHHMM(
   timeHHMM: string,
-  minutes: number
+  minutes: number,
+  dateIso: string = EVENT_META.dateIso
 ): string {
-  const target = eventDateTime(dateIso, timeHHMM);
+  const target = raceDayDate(timeHHMM, dateIso);
   const leave = new Date(target.getTime() - minutes * 60_000);
-  return formatTimeCET(leave);
+  return formatTimeHHMM(leave);
 }
 
 export function formatDuration(minutes: number): string {
@@ -72,9 +71,9 @@ export function getScheduleStatus(
   item: ScheduleItem,
   now: Date
 ): 'upcoming' | 'live' | 'completed' {
-  const start = eventDateTime(item.dateIso, item.time);
+  const start = raceDayDate(item.time, item.dateIso);
   const end = item.endTime
-    ? eventDateTime(item.dateIso, item.endTime)
+    ? raceDayDate(item.endTime, item.dateIso)
     : new Date(start.getTime() + 45 * 60_000);
   if (now < start) return 'upcoming';
   if (now >= start && now <= end) return 'live';

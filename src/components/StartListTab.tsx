@@ -4,12 +4,13 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
+  FileText,
   Info,
   Trophy,
   Users,
 } from 'lucide-react';
+import { EVENT_META } from '../data/eventData';
 import {
-  DEFENDING_CHAMPIONS_2026,
   RIDERS,
   START_LIST_META,
   type ChampionCode,
@@ -23,7 +24,7 @@ interface StartListTabProps {
 }
 
 const CHAMPION_LABELS: Record<ChampionCode, string> = {
-  WCh: 'Defending World Champion',
+  WCh: 'World Champion',
   NCh: 'National Champion',
   CCh: 'Continental Champion',
   WCL: 'World Cup Leader',
@@ -33,9 +34,7 @@ export function StartListTab({
   category: controlledCategory,
   onCategoryChange,
 }: StartListTabProps = {}) {
-  const [internalCategory, setInternalCategory] = useState<'men-elite' | 'women-elite'>(
-    'women-elite'
-  );
+  const [internalCategory, setInternalCategory] = useState<'men-elite' | 'women-elite'>('women-elite');
   const category = controlledCategory ?? internalCategory;
   const setCategory = onCategoryChange ?? setInternalCategory;
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
@@ -64,7 +63,7 @@ export function StartListTab({
               <h2 className="text-[15px] font-medium tracking-[0.005em] text-slate-900">
                 {START_LIST_META.isOfficialFinal
                   ? 'Official start list'
-                  : 'Provisional contenders & riders to watch'}
+                  : 'Provisional start list and riders to watch'}
               </h2>
               <span className="text-[11px] font-medium text-slate-400">
                 Updated {START_LIST_META.lastUpdated}
@@ -73,21 +72,22 @@ export function StartListTab({
             <p className="text-xs text-slate-600 leading-relaxed">{START_LIST_META.note}</p>
             <div className="pt-1 flex flex-wrap items-center gap-2">
               <a
-                href={START_LIST_META.ostendUrl}
+                href={START_LIST_META.womenPdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#8B1538]/10 hover:bg-[#8B1538]/15 px-2.5 py-1.5 text-xs font-semibold text-[#8B1538] transition-colors"
               >
+                <FileText className="w-3.5 h-3.5" />
                 <span>Ostend 2027 Official Site</span>
                 <ExternalLink className="w-3 h-3 opacity-75" />
               </a>
               <a
-                href={START_LIST_META.uciEntryUrl}
+                href={EVENT_META.officialLinks.uci}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 px-1.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#8B1538] hover:underline transition-colors"
               >
-                <span>UCI Cyclo-cross Hub</span>
+                <span>UCI Cyclo-cross page</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
@@ -123,11 +123,9 @@ export function StartListTab({
 
       {/* Rider Count & Cards */}
       <div className="space-y-1.5">
-        <div className="px-1 flex items-center justify-between text-[11px] font-medium text-slate-500">
-          <span>
-            {counts.entries} featured contenders · {counts.nations} nations
-          </span>
-          <span className="text-[#8B1538] font-semibold">National team kits</span>
+        <div className="px-1 text-[11px] font-medium text-slate-500">
+          {counts.entries} riders
+          {counts.u23 > 0 ? ` (${counts.u23} Under 23)` : ''} · {counts.nations} nations
         </div>
 
         <div className="space-y-1">
@@ -141,43 +139,25 @@ export function StartListTab({
           ))}
         </div>
       </div>
-
-      {/* Defending 2026 Hulst World Champions Strip */}
-      <section className="card-surface rounded-2xl p-4 space-y-2.5">
-        <div className="flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-[#8B1538]" />
-          <h3 className="text-[15px] font-medium tracking-[0.005em] text-slate-900">
-            Defending 2026 World Champions (Hulst)
-          </h3>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-          {DEFENDING_CHAMPIONS_2026.map((champ) => (
-            <div
-              key={champ.category}
-              className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 flex items-center justify-between gap-2 text-xs"
-            >
-              <div>
-                <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
-                  {champ.category}
-                </div>
-                <div className="font-semibold text-slate-900">{champ.rider}</div>
-              </div>
-              <CountryFlag code={champ.nation} name={champ.nation} />
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
 
-function RaceNumberBadge({ bib }: { bib: number }) {
+function RaceNumberBadge({
+  bib,
+  isSubstitute,
+}: {
+  bib: number;
+  isSubstitute?: boolean;
+}) {
   return (
     <div
       style={{ backgroundColor: '#FFFFFF' }}
-      className="w-[30px] h-[30px] rounded-[4px] bg-[#FFFFFF] border-[1.5px] border-black/75 flex items-center justify-center shrink-0 select-none"
-      aria-label={`Seed ${bib}`}
-      title={`Provisional seed #${bib}`}
+      className={`w-[30px] h-[30px] rounded-[4px] bg-[#FFFFFF] border-[1.5px] flex items-center justify-center shrink-0 select-none ${
+        isSubstitute ? 'border-amber-700' : 'border-black/75'
+      }`}
+      aria-label={`Race number ${bib}${isSubstitute ? ' (Substitute)' : ''}`}
+      title={`Race #${bib}${isSubstitute ? ' (Substitute)' : ''}`}
     >
       <span className="text-[15px] font-bold text-black leading-none tabular-nums tracking-tight">
         {bib}
@@ -195,7 +175,16 @@ function RiderCard({
   expanded: boolean;
   onToggle: () => void;
 }) {
-  const subtitle = rider.team ? `${rider.countryName} · ${rider.team}` : rider.countryName;
+  const subtitle = rider.team
+    ? rider.team
+    : rider.nationalOutfit
+      ? `${rider.countryName} · National outfit`
+      : rider.countryName;
+
+  const hasEditorial =
+    Boolean(rider.careerSummary) ||
+    Boolean(rider.recentResults?.length) ||
+    Boolean(rider.careerHighlights?.length);
 
   return (
     <article className="card-surface rounded-xl overflow-hidden transition-all">
@@ -204,12 +193,26 @@ function RiderCard({
         className="w-full text-left px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors cursor-pointer"
       >
         <div className="min-w-0 flex items-center gap-2 sm:gap-2.5 flex-1">
-          <RaceNumberBadge bib={rider.bib} />
+          <RaceNumberBadge
+            bib={rider.bib}
+            isSubstitute={rider.status === 'substitute'}
+          />
+
           <CountryFlag code={rider.countryCode} name={rider.countryName} />
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 min-w-0 leading-tight">
               <h3 className="text-[13.5px] font-medium text-slate-950 truncate">{rider.name}</h3>
+              {rider.isU23 && (
+                <span className="inline-flex items-center rounded bg-slate-100 border border-slate-200/80 px-1 py-[1px] text-[9px] font-semibold text-slate-600 shrink-0">
+                  U23
+                </span>
+              )}
+              {rider.status === 'substitute' && (
+                <span className="inline-flex items-center rounded bg-amber-50 border border-amber-200 px-1 py-[1px] text-[9px] font-semibold text-amber-800 shrink-0">
+                  Sub
+                </span>
+              )}
               {rider.champion && (
                 <span className="hidden sm:inline-flex items-center rounded-full bg-[#8B1538]/10 px-1.5 py-0.5 text-[9.5px] font-bold text-[#8B1538] shrink-0">
                   {rider.champion}
@@ -221,13 +224,20 @@ function RiderCard({
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-slate-500 truncate leading-tight">{subtitle}</p>
+            <p className="text-[11px] text-slate-500 truncate leading-tight">
+              {subtitle}
+            </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <div className="hidden sm:flex items-center gap-1.5 text-[10.5px] font-medium text-slate-400 tabular-nums">
-            <span>Seed #{rider.uciRank}</span>
+            {rider.wcs !== undefined && (
+              <span className="rounded-md bg-slate-100/90 px-1.5 py-0.5 text-slate-600">
+                WCS #{rider.wcs}
+              </span>
+            )}
+            <span>UCI #{rider.uciRank}</span>
           </div>
           <RiderJersey jersey={rider.jersey} />
           <ChevronDown
@@ -240,39 +250,73 @@ function RiderCard({
 
       {expanded && (
         <div className="px-3.5 sm:px-4 pb-4 pt-2 border-t border-slate-100 space-y-3 bg-slate-50/40">
-          <div className="grid grid-cols-3 gap-2">
+          {/* Official UCI Entry Details Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Nation
+                Race number
               </div>
-              <div className="text-sm font-semibold text-slate-900">{rider.countryCode}</div>
+              <div className="text-sm font-semibold text-slate-900 tabular-nums">
+                #{rider.bib}
+                {rider.status === 'substitute' && (
+                  <span className="ml-1 text-[10.5px] font-medium text-amber-700">Sub</span>
+                )}
+              </div>
+            </div>
+            <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                UCI rank
+              </div>
+              <div className="text-sm font-semibold text-slate-900 tabular-nums">
+                #{rider.uciRank}
+              </div>
+            </div>
+            <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                World Cup
+              </div>
+              <div className="text-sm font-semibold text-slate-900 tabular-nums">
+                {rider.wcs !== undefined ? `#${rider.wcs}` : '—'}
+              </div>
             </div>
             <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Born
               </div>
-              <div className="text-sm font-semibold text-slate-900 tabular-nums">{rider.yob}</div>
-            </div>
-            <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Status
-              </div>
-              <div className="text-xs font-semibold text-slate-900 mt-0.5">
-                {rider.status === 'confirmed' ? 'Confirmed' : 'Contender'}
+              <div className="text-sm font-semibold text-slate-900 tabular-nums">
+                {rider.yob}
+                {rider.isU23 && (
+                  <span className="ml-1 text-[10.5px] font-medium text-slate-500">U23</span>
+                )}
               </div>
             </div>
           </div>
 
+          {/* Badges & Jersey Info */}
           <div className="flex flex-wrap items-center gap-1.5">
-            {rider.status === 'confirmed' && (
+            {rider.status === 'confirmed' ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">
                 <CheckCircle2 className="w-3 h-3" />
                 Official entry
               </span>
+            ) : (
+              <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800">
+                Substitute (S)
+              </span>
             )}
             {rider.champion && (
               <span className="inline-flex items-center rounded-full bg-[#8B1538]/10 px-2 py-0.5 text-[10.5px] font-bold text-[#8B1538]">
-                {CHAMPION_LABELS[rider.champion]}
+                {CHAMPION_LABELS[rider.champion]} ({rider.champion})
+              </span>
+            )}
+            {rider.isU23 && (
+              <span className="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10.5px] font-semibold text-slate-700">
+                Under 23
+              </span>
+            )}
+            {rider.nationalOutfit && (
+              <span className="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10.5px] font-semibold text-slate-700">
+                National outfit (N)
               </span>
             )}
             {rider.tag && (!rider.champion || !rider.tag.includes('Champion')) && (
@@ -280,27 +324,66 @@ function RiderCard({
                 {rider.tag}
               </span>
             )}
-            <span className="text-[11px] text-slate-500">{rider.jersey.label}</span>
+            <span className="text-[11px] text-slate-500">
+              {rider.countryName} · {rider.jersey.label}
+            </span>
           </div>
 
-          {rider.careerSummary && (
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {rider.careerSummary}
-            </p>
-          )}
+          {/* Editorial Rider Profile (where available) */}
+          {hasEditorial && (
+            <>
+              {rider.careerSummary && (
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {rider.careerSummary}
+                </p>
+              )}
 
-          {rider.careerHighlights && rider.careerHighlights.length > 0 && (
-            <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                <Award className="w-3.5 h-3.5 text-[#8B1538]" />
-                Championship highlights
-              </div>
-              <ul className="space-y-1.5 text-xs text-slate-600 list-disc pl-4 leading-relaxed">
-                {rider.careerHighlights.map((hl) => (
-                  <li key={hl}>{hl}</li>
-                ))}
-              </ul>
-            </div>
+              {(rider.recentResults?.length || rider.careerHighlights?.length) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {rider.recentResults && rider.recentResults.length > 0 && (
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 space-y-2">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                        <Trophy className="w-3.5 h-3.5 text-[#8B1538]" />
+                        Recent 2026–27 results
+                      </div>
+                      <ul className="space-y-2">
+                        {rider.recentResults.map((res, idx) => (
+                          <li
+                            key={`${res.race}-${idx}`}
+                            className="flex items-start justify-between gap-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-semibold text-slate-800">{res.race}</div>
+                              <div className="text-[11px] text-slate-400">
+                                {res.date}
+                                {res.note ? ` · ${res.note}` : ''}
+                              </div>
+                            </div>
+                            <span className="font-semibold text-[#8B1538] shrink-0 tabular-nums">
+                              {res.position}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {rider.careerHighlights && rider.careerHighlights.length > 0 && (
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 space-y-2">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                        <Award className="w-3.5 h-3.5 text-[#8B1538]" />
+                        Career highlights
+                      </div>
+                      <ul className="space-y-1.5 text-xs text-slate-600 list-disc pl-4 leading-relaxed">
+                        {rider.careerHighlights.map((hl) => (
+                          <li key={hl}>{hl}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </div>
       )}
@@ -317,6 +400,7 @@ function RiderJersey({ jersey }: { jersey: JerseyStyle }) {
       aria-label={jersey.label}
     >
       <title>{jersey.label}</title>
+      {/* Left & Right Sleeves */}
       <path
         d="M11 4 L3 10 L7 16 L11 13 Z"
         fill={jersey.sleeves}
@@ -333,6 +417,7 @@ function RiderJersey({ jersey }: { jersey: JerseyStyle }) {
         strokeWidth="1"
         strokeLinejoin="round"
       />
+      {/* Main Torso */}
       <path
         d="M11 4 L14.5 4 C15.2 6.5 20.8 6.5 21.5 4 L25 4 L25 29 L11 29 Z"
         fill={jersey.base}
@@ -341,6 +426,7 @@ function RiderJersey({ jersey }: { jersey: JerseyStyle }) {
         strokeWidth="1"
         strokeLinejoin="round"
       />
+      {/* Jersey Chest Pattern */}
       {jersey.variant === 'rainbow' ? (
         <>
           <rect x="11.5" y="10.5" width="13" height="1.7" fill="#0085C7" />
@@ -358,6 +444,17 @@ function RiderJersey({ jersey }: { jersey: JerseyStyle }) {
           <rect x="11.3" y="12.5" width="13.4" height="8" fill={jersey.band2 || '#FFFFFF'} />
           <rect x="11.3" y="20.5" width="13.4" height="8.2" fill={jersey.band3 || '#21468B'} />
         </>
+      ) : jersey.variant === 'luminous' ? (
+        <>
+          <polygon points="11.3,13 24.7,8 24.7,14.5 11.3,19.5" fill={jersey.band || '#14B8A6'} />
+          <polygon points="11.3,19.5 24.7,14.5 24.7,20 11.3,25" fill={jersey.band2 || '#EC4899'} />
+          <polygon points="11.3,25 24.7,20 24.7,24.5 11.3,28.7" fill={jersey.band3 || '#F97316'} />
+        </>
+      ) : jersey.variant === 'wc-leader' ? (
+        <>
+          <rect x="11.5" y="11" width="13" height="5" fill={jersey.band || '#D91E2A'} />
+          <rect x="11.5" y="16" width="13" height="2" fill={jersey.band2 || '#1D4ED8'} />
+        </>
       ) : jersey.variant === 'tricolor' ? (
         <>
           <rect x="11.5" y="10.5" width="13" height="3" fill={jersey.band || '#012169'} />
@@ -370,6 +467,7 @@ function RiderJersey({ jersey }: { jersey: JerseyStyle }) {
           {jersey.band2 && <rect x="11.5" y="16.5" width="13" height="2.5" fill={jersey.band2} />}
         </>
       )}
+      {/* Collar */}
       <path
         d="M14.5 4 C15.4 7 20.6 7 21.5 4"
         fill="none"
@@ -460,12 +558,65 @@ function CountryFlag({ code, name }: { code: string; name: string }) {
           <polygon points="0,0 28,20 0,40" fill="#11457E" />
         </svg>
       );
+    case 'GER':
+      return (
+        <svg viewBox="0 0 60 40" className={cls} aria-label={name} role="img">
+          <rect width="60" height="13.34" y="0" fill="#111111" />
+          <rect width="60" height="13.34" y="13.33" fill="#DD0000" />
+          <rect width="60" height="13.34" y="26.66" fill="#FFCE00" />
+        </svg>
+      );
+    case 'IRL':
+      return (
+        <svg viewBox="0 0 60 40" className={cls} aria-label={name} role="img">
+          <rect width="20" height="40" x="0" fill="#169B62" />
+          <rect width="20" height="40" x="20" fill="#FFFFFF" />
+          <rect width="20" height="40" x="40" fill="#FF883E" />
+        </svg>
+      );
+    case 'SWE':
+      return (
+        <svg viewBox="0 0 60 40" className={cls} aria-label={name} role="img">
+          <rect width="60" height="40" fill="#006AA7" />
+          <rect x="17" y="0" width="8" height="40" fill="#FECC00" />
+          <rect x="0" y="16" width="60" height="8" fill="#FECC00" />
+        </svg>
+      );
+    case 'DEN':
+      return (
+        <svg viewBox="0 0 60 40" className={cls} aria-label={name} role="img">
+          <rect width="60" height="40" fill="#C60C30" />
+          <rect x="17" y="0" width="7" height="40" fill="#FFFFFF" />
+          <rect x="0" y="16.5" width="60" height="7" fill="#FFFFFF" />
+        </svg>
+      );
     case 'HUN':
       return (
         <svg viewBox="0 0 60 40" className={cls} aria-label={name} role="img">
           <rect width="60" height="13.34" y="0" fill="#CD2A3E" />
           <rect width="60" height="13.34" y="13.33" fill="#FFFFFF" />
           <rect width="60" height="13.34" y="26.66" fill="#436F4D" />
+        </svg>
+      );
+    case 'USA':
+      return (
+        <svg viewBox="0 0 60 40" className={cls} aria-label={name} role="img">
+          <rect width="60" height="40" fill="#FFFFFF" />
+          <rect width="60" height="4" y="0" fill="#B22234" />
+          <rect width="60" height="4" y="8" fill="#B22234" />
+          <rect width="60" height="4" y="16" fill="#B22234" />
+          <rect width="60" height="4" y="24" fill="#B22234" />
+          <rect width="60" height="4" y="32" fill="#B22234" />
+          <rect width="26" height="20" fill="#3C3B6E" />
+        </svg>
+      );
+    case 'CAN':
+      return (
+        <svg viewBox="0 0 60 40" className={cls} aria-label={name} role="img">
+          <rect width="15" height="40" x="0" fill="#FF0000" />
+          <rect width="30" height="40" x="15" fill="#FFFFFF" />
+          <rect width="15" height="40" x="45" fill="#FF0000" />
+          <polygon points="30,10 33,18 39,17 34,22 36,27 31,25 31,31 29,31 29,25 24,27 26,22 21,17 27,18" fill="#FF0000" />
         </svg>
       );
     default:

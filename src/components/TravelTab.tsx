@@ -8,6 +8,7 @@ import {
   Footprints,
   Loader2,
   LocateFixed,
+  MapPin,
   Navigation,
   RefreshCw,
   TrainFront,
@@ -16,10 +17,8 @@ import {
 import {
   ARRIVAL_TRANSIT_GUIDE,
   DEPARTURE_HUBS,
-  EVENT_DAYS,
   EVENT_META,
   SCHEDULE,
-  type DayId,
   type TransitOption,
 } from '../data/eventData';
 import type { GeoState } from '../hooks/useGeolocation';
@@ -37,11 +36,10 @@ import {
   type LiveTransitRoute,
 } from '../utils/googleTransit';
 import {
-  eventDateTime,
   formatDuration,
-  getDefaultDayId,
-  isEventWeekendActive,
-  subtractMinutesFromEventTime,
+  isEventActiveOrAfter,
+  raceDayDate,
+  subtractMinutesFromHHMM,
 } from '../utils/time';
 
 interface TravelTabProps {
@@ -53,9 +51,9 @@ interface TravelTabProps {
 }
 
 const ENTRANCE_DESTINATIONS = [
-  { id: 'astridlaan', label: 'Koningin Astridlaan (Main / Finish)', lat: 51.2248, lng: 2.9056 },
-  { id: 'renbaan', label: 'Renbaan West (Kusttram)', lat: 51.2224, lng: 2.8994 },
-  { id: 'beach', label: 'Thermae Palace / Beach Promenade', lat: 51.2261, lng: 2.9021 },
+  { id: 'astridlaan', label: 'Koningin Astridlaan (Main / Royal Galleries)', lat: 51.2252, lng: 2.9020 },
+  { id: 'renbaan', label: 'Renbaan West (Kusttram / Hippodrome)', lat: 51.2224, lng: 2.8986 },
+  { id: 'beach', label: 'Thermae Palace / Beach Promenade', lat: 51.2261, lng: 2.9022 },
 ];
 
 const QUICK_ORIGINS: { label: string; coords: LatLng; bestEntranceId: string }[] = [
@@ -82,7 +80,7 @@ function inferEntranceFromStopName(stopName?: string): string | null {
 
 export function TravelTab({ now, geo }: TravelTabProps) {
   const hasGoogleKey = Boolean(getGoogleMapsApiKey());
-  const autoHomeMode = isEventWeekendActive(now);
+  const autoHomeMode = isEventActiveOrAfter(now);
   const [mode, setMode] = useState<'to-event' | 'home'>(autoHomeMode ? 'home' : 'to-event');
   const [userOverrodeMode, setUserOverrodeMode] = useState(false);
 
@@ -92,21 +90,8 @@ export function TravelTab({ now, geo }: TravelTabProps) {
     }
   }, [autoHomeMode, userOverrodeMode]);
 
-  const [selectedDay, setSelectedDay] = useState<DayId>(() => getDefaultDayId(now));
-  const daySchedule = useMemo(
-    () => SCHEDULE.filter((s) => s.dayId === selectedDay),
-    [selectedDay]
-  );
-
-  const [targetEventId, setTargetEventId] = useState<string>(() => daySchedule[0]?.id ?? SCHEDULE[0].id);
-  useEffect(() => {
-    if (!daySchedule.some((s) => s.id === targetEventId)) {
-      const mainRace = daySchedule.find((s) => s.category === 'race') ?? daySchedule[0];
-      if (mainRace) setTargetEventId(mainRace.id);
-    }
-  }, [daySchedule, targetEventId]);
-
-  const [bufferMin, setBufferMin] = useState<number>(20);
+  const [targetEventId, setTargetEventId] = useState<string>('sat-doors');
+  const [bufferMin, setBufferMin] = useState<number>(15);
   const [entranceId, setEntranceId] = useState<string>('auto');
   const [selectedPreset, setSelectedPreset] = useState<{
     label: string;
@@ -115,16 +100,19 @@ export function TravelTab({ now, geo }: TravelTabProps) {
   } | null>(null);
   const [customOriginText, setCustomOriginText] = useState<string>('');
 
+  // Live Google Transit state for "Getting There"
   const [liveArrivalRoutes, setLiveArrivalRoutes] = useState<LiveTransitRoute[] | null>(null);
   const [liveArrivalLoading, setLiveArrivalLoading] = useState(false);
   const [liveArrivalError, setLiveArrivalError] = useState<string | null>(null);
   const routeResultsRef = useRef<HTMLDivElement | null>(null);
   const pendingScrollToResultsRef = useRef(false);
 
+  // Live Google Transit state per station for "Heading Home"
   const [liveHomeRoutes, setLiveHomeRoutes] = useState<Record<string, LiveTransitRoute[]>>({});
   const [liveHomeLoading, setLiveHomeLoading] = useState<Record<string, boolean>>({});
   const [liveHomeError, setLiveHomeError] = useState<Record<string, string | null>>({});
 
+  // Auto-select closest entrance from live transit arrival stop, quick hub, or GPS proximity
   const autoEntranceId = useMemo(() => {
     const firstRoute = liveArrivalRoutes?.[0];
     if (firstRoute) {
@@ -154,8 +142,9 @@ export function TravelTab({ now, geo }: TravelTabProps) {
   const resolvedEntranceId = entranceId === 'auto' ? autoEntranceId : entranceId;
   const selectedEntrance =
     ENTRANCE_DESTINATIONS.find((e) => e.id === resolvedEntranceId) ?? ENTRANCE_DESTINATIONS[0];
-  const targetEvent = daySchedule.find((s) => s.id === targetEventId) ?? daySchedule[0] ?? SCHEDULE[0];
+  const targetEvent = SCHEDULE.find((s) => s.id === targetEventId) ?? SCHEDULE[0];
 
+  // Keep a stable GPS origin so minor GPS drift doesn't trigger repeated route fetches
   const [stableGpsOrigin, setStableGpsOrigin] = useState<LatLng | null>(null);
   useEffect(() => {
     if (!geo.position) {
@@ -168,6 +157,8 @@ export function TravelTab({ now, geo }: TravelTabProps) {
     });
   }, [geo.position]);
 
+  // In Auto mode, route to a fixed Kelvingrove Park anchor so inferring the best gate
+  // from the returned transit stop never triggers a re-route oscillation loop.
   const routingDestination = useMemo(() => {
     if (entranceId === 'auto') {
       return EVENT_META.venueCenter;
@@ -198,13 +189,9 @@ export function TravelTab({ now, geo }: TravelTabProps) {
     });
     const est = estimateTransitMinutes(km);
     const totalWithBuffer = est.transitMin + bufferMin;
-    const leaveBy = subtractMinutesFromEventTime(
-      targetEvent.dateIso,
-      targetEvent.time,
-      totalWithBuffer
-    );
+    const leaveBy = subtractMinutesFromHHMM(targetEvent.time, totalWithBuffer, targetEvent.dateIso);
     return { km, ...est, totalWithBuffer, leaveBy };
-  }, [activeOriginCoords, selectedEntrance, bufferMin, targetEvent]);
+  }, [activeOriginCoords, selectedEntrance, bufferMin, targetEvent.time]);
 
   const loadLiveArrival = useCallback(
     async (origin: LatLng | string) => {
@@ -212,7 +199,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
       setLiveArrivalLoading(true);
       setLiveArrivalError(null);
       try {
-        const targetDate = eventDateTime(targetEvent.dateIso, targetEvent.time);
+        const targetDate = raceDayDate(targetEvent.time, targetEvent.dateIso);
         const arrivalBy = new Date(targetDate.getTime() - bufferMin * 60_000);
         const routes = await fetchGoogleTransitRoutes({
           origin,
@@ -227,9 +214,10 @@ export function TravelTab({ now, geo }: TravelTabProps) {
         setLiveArrivalLoading(false);
       }
     },
-    [hasGoogleKey, targetEvent, bufferMin, routingDestination]
+    [hasGoogleKey, targetEvent.time, bufferMin, routingDestination]
   );
 
+  // Auto-fetch live Google Transit when stable GPS or a quick preset is active
   useEffect(() => {
     if (!hasGoogleKey || mode !== 'to-event') return;
     if (stableGpsOrigin) {
@@ -242,6 +230,8 @@ export function TravelTab({ now, geo }: TravelTabProps) {
     }
   }, [hasGoogleKey, mode, stableGpsOrigin, selectedPreset, loadLiveArrival]);
 
+  // Gently scroll just enough to bring newly loaded route options into view above
+  // the floating mobile bottom nav without losing the user's place on the page.
   useEffect(() => {
     if (!pendingScrollToResultsRef.current || liveArrivalLoading) return;
     const hasResults =
@@ -322,12 +312,12 @@ export function TravelTab({ now, geo }: TravelTabProps) {
         </button>
       </div>
 
-      {/* Kusttram Banner */}
+      {/* De Lijn Kusttram Banner */}
       <div className="rounded-xl bg-amber-50 border border-amber-200/90 px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-amber-950">
         <TramFront className="w-4 h-4 text-amber-700 shrink-0" />
         <div>
-          <strong>De Lijn Kusttram (29–31 Jan):</strong> {EVENT_META.kusttramHours}. Board at
-          Station Oostende Platform 1 (direction De Panne) → Koninginnelaan or Renbaan.
+          <strong>De Lijn Kusttram (29–31 Jan):</strong> {EVENT_META.subwayHours}. Board at Station
+          Oostende Platform 1 (direction De Panne).
         </div>
       </div>
 
@@ -337,10 +327,10 @@ export function TravelTab({ now, geo }: TravelTabProps) {
           <section className="card-surface rounded-3xl p-5 space-y-3">
             <div>
               <h2 className="text-base font-medium tracking-[0.005em] text-slate-900">
-                Ostend public transport planner
+                Public transport planner
               </h2>
               <p className="text-xs text-slate-500">
-                Calculate when to leave to arrive before your chosen Worlds race or gates open.
+                Calculate when to leave to arrive before your chosen race or doors open.
               </p>
             </div>
 
@@ -410,7 +400,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                       void loadLiveArrival(customOriginText.trim());
                     }
                   }}
-                  placeholder="Or enter a hotel, city, or address (e.g. Blankenberge, Antwerp)…"
+                  placeholder="Or enter a city / address (e.g. Blankenberge, Bruges)…"
                   className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#8B1538]/25 focus:border-[#8B1538]"
                 />
                 {hasGoogleKey && customOriginText.trim() && (
@@ -428,25 +418,8 @@ export function TravelTab({ now, geo }: TravelTabProps) {
               </div>
             </div>
 
-            {/* Day, Target Event & Entrance Selectors */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
-              <label className="block">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Day
-                </span>
-                <select
-                  value={selectedDay}
-                  onChange={(e) => setSelectedDay(e.target.value as DayId)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#8B1538]/25"
-                >
-                  {EVENT_DAYS.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.shortLabel}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
+            {/* Target Event & Entrance Selectors */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
               <label className="block">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   Arrive before
@@ -456,9 +429,9 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                   onChange={(e) => setTargetEventId(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#8B1538]/25"
                 >
-                  {daySchedule.map((s) => (
+                  {SCHEDULE.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.time} CET — {s.title}
+                      {s.dayId.toUpperCase()} {s.time} CET — {s.title}
                     </option>
                   ))}
                 </select>
@@ -474,7 +447,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#8B1538]/25"
                 >
                   <option value="auto">
-                    Auto ({selectedEntrance.label.split(' (')[0]})
+                    Auto (Closest: {selectedEntrance.label.split(' (')[0]})
                   </option>
                   {ENTRANCE_DESTINATIONS.map((ent) => (
                     <option key={ent.id} value={ent.id}>
@@ -487,9 +460,9 @@ export function TravelTab({ now, geo }: TravelTabProps) {
 
             {/* Security Buffer Toggle */}
             <div className="flex items-center justify-between text-xs bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-              <span className="text-slate-600">Tram crowd &amp; gate buffer</span>
+              <span className="text-slate-600">Gate and bag-search buffer</span>
               <div className="inline-flex gap-1">
-                {[15, 20, 30].map((mins) => (
+                {[10, 15, 25].map((mins) => (
                   <button
                     key={mins}
                     onClick={() => setBufferMin(mins)}
@@ -505,100 +478,105 @@ export function TravelTab({ now, geo }: TravelTabProps) {
               </div>
             </div>
 
-            {/* Results & External Transit Links */}
+            {/* Live Google Transit Routes OR Offline Estimate + External Links */}
             <div ref={routeResultsRef} className="space-y-3">
               {liveArrivalLoading ? (
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-center gap-2 text-xs text-slate-600">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#8B1538]" />
-                  <span>Checking live Belgian transit timetables…</span>
-                </div>
-              ) : liveArrivalRoutes && liveArrivalRoutes.length > 0 ? (
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
-                      Live Public Transport Routes ({originLabel})
-                    </span>
-                    {gmapsOrigin && (
-                      <button
-                        onClick={() => void loadLiveArrival(gmapsOrigin)}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
-                      >
-                        <RefreshCw className="w-3 h-3" />
-                        Refresh
-                      </button>
-                    )}
-                  </div>
-                  {liveArrivalRoutes.map((route, idx) => {
-                    const targetArrivalSec = Math.floor(
-                      (eventDateTime(targetEvent.dateIso, targetEvent.time).getTime() -
-                        bufferMin * 60 * 1000) /
-                        1000
-                    );
-                    return (
-                      <LiveTransitRouteCard
-                        key={`${route.departureTimeText}-${idx}`}
-                        route={route}
-                        recommended={idx === 0}
-                        googleMapsUrl={buildGoogleMapsTransitUrl(
-                          selectedEntrance,
-                          selectedEntrance.label,
-                          gmapsOrigin,
-                          'transit',
-                          route.departureUnixSec
-                            ? { mode: 'depart', unixSec: route.departureUnixSec }
-                            : { mode: 'arrive', unixSec: targetArrivalSec }
-                        )}
-                        subtitle={`Arrives by ${route.arrivalTimeText ?? targetEvent.time} (+${bufferMin}m buffer)`}
-                      />
-                    );
-                  })}
-                </div>
-              ) : (
-                <>
-                  {liveArrivalError && (
-                    <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                      {liveArrivalError}
-                    </p>
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-center gap-2 text-xs text-slate-600">
+                <Loader2 className="w-4 h-4 animate-spin text-[#8B1538]" />
+                <span>Checking live Belgian public transport timetables…</span>
+              </div>
+            ) : liveArrivalRoutes && liveArrivalRoutes.length > 0 ? (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                    Live Public Transport Routes ({originLabel})
+                  </span>
+                  {gmapsOrigin && (
+                    <button
+                      onClick={() => void loadLiveArrival(gmapsOrigin)}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      Refresh
+                    </button>
                   )}
-                  {arrivalEstimate ? (
-                    <div className="rounded-xl bg-[#8B1538]/[0.05] border border-[#8B1538]/20 p-3.5 space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8B1538]">
-                            Suggested Leave Time ({originLabel})
-                          </div>
-                          <div className="font-display text-2xl font-medium text-slate-900 tabular-nums mt-0.5 flex items-baseline gap-2">
-                            <span>{arrivalEstimate.leaveBy}</span>
-                            <span className="text-xs font-medium text-slate-500">
-                              CET for {targetEvent.time} {targetEvent.title}
-                            </span>
-                          </div>
+                </div>
+                {liveArrivalRoutes.map((route, idx) => {
+                  const targetArrivalSec = Math.floor(
+                    (raceDayDate(targetEvent.time, targetEvent.dateIso).getTime() - bufferMin * 60 * 1000) / 1000
+                  );
+                  return (
+                    <LiveTransitRouteCard
+                      key={`${route.departureTimeText}-${idx}`}
+                      route={route}
+                      recommended={idx === 0}
+                      googleMapsUrl={buildGoogleMapsTransitUrl(
+                        selectedEntrance,
+                        selectedEntrance.label,
+                        gmapsOrigin,
+                        'transit',
+                        route.departureUnixSec
+                          ? { mode: 'depart', unixSec: route.departureUnixSec }
+                          : { mode: 'arrive', unixSec: targetArrivalSec }
+                      )}
+                      subtitle={`Arrives by ${route.arrivalTimeText ?? targetEvent.time} (+${bufferMin}m gate buffer)`}
+                    />
+                  );
+                })}
+              </div>
+            ) : (
+              <>
+                {liveArrivalError && (
+                  <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                    {liveArrivalError}
+                  </p>
+                )}
+                {arrivalEstimate ? (
+                  <div className="rounded-xl bg-[#8B1538]/[0.05] border border-[#8B1538]/20 p-3.5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8B1538]">
+                          Suggested Leave Time ({originLabel})
                         </div>
-                        <div className="text-right">
-                          <div className="text-sm font-bold text-slate-900">
-                            ~{formatDuration(arrivalEstimate.transitMin)}
-                          </div>
-                          <div className="text-[11px] text-slate-500">
-                            {formatDistance(arrivalEstimate.km)} • +{bufferMin}m buffer
-                          </div>
+                        <div className="font-display text-2xl font-medium text-slate-900 tabular-nums mt-0.5 flex items-baseline gap-2">
+                          <span>{arrivalEstimate.leaveBy}</span>
+                          <span className="text-xs font-medium text-slate-500">
+                            CET for {targetEvent.time} {targetEvent.title}
+                          </span>
                         </div>
                       </div>
-                      <p className="text-xs text-slate-600">{arrivalEstimate.modeHint}.</p>
+                      <div className="text-right">
+                        <div className="text-sm font-bold text-slate-900">
+                          ~{formatDuration(arrivalEstimate.transitMin)}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {formatDistance(arrivalEstimate.km)} • +{bufferMin}m gate buffer
+                        </div>
+                      </div>
                     </div>
-                  ) : (
-                    <div className="rounded-xl bg-slate-50 border border-dashed border-slate-300 p-3.5 text-xs text-slate-600 flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-slate-400 shrink-0" />
-                      <span>
-                        Tap <strong>Use my location</strong> or pick a Belgian rail hub above to
-                        check journey duration and your leave-by time.
-                      </span>
-                    </div>
-                  )}
-                </>
-              )}
+                    <p className="text-xs text-slate-600">{arrivalEstimate.modeHint}.</p>
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-slate-50 border border-dashed border-slate-300 p-3.5 text-xs text-slate-600 flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span>
+                      Tap <strong>Use My Location</strong> or pick a starting hub above to check
+                      journey duration and your exact leave-by time.
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
 
-              {/* One-Tap Transit Links */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {/* One-Tap Live Transit Links */}
+            <div
+              className={`grid gap-2 ${
+                liveArrivalRoutes && liveArrivalRoutes.length > 0
+                  ? 'grid-cols-2'
+                  : 'grid-cols-1 sm:grid-cols-3'
+              }`}
+            >
+              {!(liveArrivalRoutes && liveArrivalRoutes.length > 0) && (
                 <a
                   href={buildGoogleMapsTransitUrl(
                     selectedEntrance,
@@ -608,9 +586,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                     {
                       mode: 'arrive',
                       unixSec: Math.floor(
-                        (eventDateTime(targetEvent.dateIso, targetEvent.time).getTime() -
-                          bufferMin * 60 * 1000) /
-                          1000
+                        (raceDayDate(targetEvent.time, targetEvent.dateIso).getTime() - bufferMin * 60 * 1000) / 1000
                       ),
                     }
                   )}
@@ -621,29 +597,30 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                   <span>Google Maps</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-                <a
-                  href={buildAppleMapsUrl(selectedEntrance, selectedEntrance.label, gmapsOrigin, 'r')}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-2.5 px-3 transition-colors"
-                >
-                  <span>Apple Maps</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                <a
-                  href={EVENT_META.officialLinks.deLijn}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-2.5 px-3 transition-colors"
-                >
-                  <span>De Lijn Planner</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
+              )}
+              <a
+                href={buildAppleMapsUrl(selectedEntrance, selectedEntrance.label, gmapsOrigin, 'r')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-2.5 px-3 transition-colors"
+              >
+                <span>Apple Maps</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href={EVENT_META.officialLinks.deLijn}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-2.5 px-3 transition-colors"
+              >
+                <span>De Lijn Planner</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
             </div>
           </section>
 
-          {/* Ostend Arrival Guide */}
+          {/* Official Glasgow Arrival Guide */}
           <section className="space-y-2.5">
             <h3 className="text-[15px] font-medium tracking-[0.005em] text-slate-900 px-0.5">
               Public transport and parking options
@@ -660,7 +637,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-medium tracking-[0.005em] text-slate-900">
-                  Leaving Wellington Hippodrome &amp; Beach
+                  Getting home from Wellington Hippodrome
                 </h2>
                 <p className="text-xs text-slate-500">
                   Fastest routes to Station Oostende, Kusttram stops, Bruges, and Brussels-Midi.
@@ -680,11 +657,12 @@ export function TravelTab({ now, geo }: TravelTabProps) {
             </div>
             <p className="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
               <strong>Post-race tip:</strong> Kusttram stops fill quickly right after the Elite
-              podiums. Walking 25 minutes east along the flat <strong>Royal Galleries &amp; Zeedijk</strong>{' '}
+              podiums. Walking 25 min east along the flat <strong>Royal Galleries &amp; Zeedijk</strong>{' '}
               to <strong>Station Oostende</strong> is often faster and avoids tram queues.
             </p>
           </section>
 
+          {/* Major Hubs first, then Local Stations */}
           <div className="space-y-3">
             {DEPARTURE_HUBS.map((hub) => {
               const liveDist = geo.position
@@ -713,7 +691,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                               : 'bg-slate-100 text-slate-600'
                           }`}
                         >
-                          {isMajor ? 'Rail Hub' : 'Kusttram Stop'}
+                          {isMajor ? 'Main Hub' : 'Nearby Rail'}
                         </span>
                         {liveDist !== null && (
                           <span className="text-xs font-medium text-blue-700">
@@ -721,13 +699,12 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                           </span>
                         )}
                       </div>
-                      <h3 className="text-base font-medium tracking-[0.005em] text-slate-900 mt-1">
-                        {hub.name}
-                      </h3>
+                      <h3 className="text-base font-medium tracking-[0.005em] text-slate-900 mt-1">{hub.name}</h3>
                       <p className="text-xs text-slate-500 mt-0.5">{hub.notes}</p>
                     </div>
                   </div>
 
+                  {/* Live Google Departures (if fetched) */}
                   {hubLiveRoutes && hubLiveRoutes.length > 0 && (
                     <div className="space-y-2">
                       <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
@@ -758,6 +735,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                     </p>
                   )}
 
+                  {/* Curated Offline Route Options */}
                   <div className="space-y-2">
                     {hub.recommendedRoutes.map((route) => (
                       <div
@@ -786,6 +764,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                     ))}
                   </div>
 
+                  {/* Direct Navigation & Live Check Buttons */}
                   <div className="flex flex-wrap gap-2 pt-0.5">
                     {hasGoogleKey && (
                       <button
@@ -818,13 +797,27 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                       <ArrowRight className="w-3.5 h-3.5" />
                     </a>
                     <a
-                      href={buildAppleMapsUrl({ lat: hub.lat, lng: hub.lng }, hub.name, originForLink, 'r')}
+                      href={buildGoogleMapsTransitUrl(
+                        { lat: hub.lat, lng: hub.lng },
+                        hub.name,
+                        originForLink,
+                        'walking'
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3 py-2 transition-colors"
                     >
-                      <span>Apple Maps</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
+                      <Footprints className="w-3.5 h-3.5" />
+                      <span>Walk ({hub.walkMinutesFromPark} min)</span>
+                    </a>
+                    <a
+                      href={EVENT_META.officialLinks.nmbs}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3 py-2 transition-colors"
+                    >
+                      <span>NMBS</span>
+                      <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
                 </article>
@@ -849,86 +842,101 @@ function LiveTransitRouteCard({
   subtitle?: string;
 }) {
   return (
-    <div
-      className={`rounded-2xl border p-3.5 space-y-2 ${
+    <a
+      href={googleMapsUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`block rounded-xl border px-3 py-2.5 transition-colors group ${
         recommended
-          ? 'bg-[#8B1538]/[0.04] border-[#8B1538]/25'
-          : 'bg-slate-50/70 border-slate-200/80'
+          ? 'border-[#8B1538]/30 bg-[#8B1538]/[0.04] hover:border-[#8B1538]/55 hover:bg-[#8B1538]/[0.07]'
+          : 'border-slate-200 bg-slate-50/70 hover:border-[#8B1538]/35 hover:bg-slate-50'
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <div className="font-display text-base font-semibold text-slate-900 tabular-nums">
-            {route.departureTimeText ?? 'Depart'} → {route.arrivalTimeText ?? 'Arrive'}
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="space-y-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            {route.departureTimeText && (
+              <span className="font-display text-sm font-semibold text-slate-900 tabular-nums">
+                Leave {route.departureTimeText}
+              </span>
+            )}
+            {route.arrivalTimeText && (
+              <span className="text-xs text-slate-500">→ {route.arrivalTimeText}</span>
+            )}
           </div>
-          {subtitle && <div className="text-[11px] text-slate-500">{subtitle}</div>}
+          {/* Compact Line Badges */}
+          <div className="flex flex-wrap items-center gap-1">
+            {route.steps.map((step, i) => (
+              <span key={i} className="inline-flex items-center gap-1">
+                {i > 0 && <span className="text-[10px] text-slate-300">›</span>}
+                {step.mode === 'TRANSIT' ? (
+                  <span
+                    className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold leading-tight"
+                    style={{
+                      backgroundColor: step.color || '#1E293B',
+                      color: step.textColor || '#FFFFFF',
+                    }}
+                  >
+                    {step.lineShortName || step.vehicleType || 'Transit'}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-0.5 rounded-md bg-white border border-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 leading-tight">
+                    <Footprints className="w-2.5 h-2.5" />
+                    {step.durationText}
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
+          {subtitle && <p className="text-[11px] text-slate-500 leading-tight">{subtitle}</p>}
         </div>
-        <div className="text-right">
-          <div className="text-sm font-bold text-[#8B1538] tabular-nums">{route.durationText}</div>
-          <div className="text-[11px] text-slate-500">{route.distanceText}</div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="text-right">
+            <div className="font-display text-sm font-semibold text-slate-900 tabular-nums">
+              {route.durationText}
+            </div>
+            <div className="text-[10px] text-slate-500">{route.distanceText}</div>
+          </div>
+          <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#8B1538] transition-colors shrink-0" />
         </div>
       </div>
-
-      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-        {route.steps.map((step, i) => (
-          <span
-            key={i}
-            className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2 py-0.5 text-slate-700 font-medium"
-          >
-            {step.mode === 'WALKING'
-              ? `Walk ${step.durationText}`
-              : `${step.lineShortName ?? step.vehicleType ?? 'Transit'} (${step.durationText})`}
-          </span>
-        ))}
-      </div>
-
-      <div className="pt-0.5">
-        <a
-          href={googleMapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#8B1538] hover:underline"
-        >
-          <span>Open in Google Maps</span>
-          <ExternalLink className="w-3 h-3" />
-        </a>
-      </div>
-    </div>
+    </a>
   );
 }
 
 function TransitGuideCard({ option }: { option: TransitOption }) {
   const Icon =
-    option.mode === 'tram'
+    option.mode === 'subway'
       ? TramFront
       : option.mode === 'train'
         ? TrainFront
         : option.mode === 'bus'
           ? Bus
-          : option.mode === 'walk'
-            ? Footprints
-            : Car;
+          : option.mode === 'car'
+            ? Car
+            : MapPin;
 
   return (
-    <article className="card-surface rounded-2xl p-4 space-y-2.5">
-      <div className="flex items-start gap-3">
-        <div className="p-2 rounded-xl bg-[#8B1538]/10 text-[#8B1538] shrink-0">
-          <Icon className="w-4 h-4" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h4 className="font-display text-sm font-semibold text-slate-900">{option.title}</h4>
-          <p className="text-xs text-slate-500 mt-0.5 leading-snug">{option.summary}</p>
+    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-2">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-slate-100 text-[#8B1538] shrink-0">
+            <Icon className="w-4 h-4" />
+          </div>
+          <div>
+            <h4 className="font-display text-[15px] font-medium text-slate-900">{option.title}</h4>
+            <p className="text-xs text-slate-600">{option.summary}</p>
+          </div>
         </div>
       </div>
-
-      <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-5">
-        {option.details.map((line) => (
-          <li key={line}>{line}</li>
+      <ul className="text-xs text-slate-600 space-y-1 list-disc pl-5 leading-relaxed">
+        {option.details.map((d) => (
+          <li key={d}>{d}</li>
         ))}
       </ul>
-
       {option.linkUrl && option.linkLabel && (
-        <div className="pt-0.5">
+        <div className="pt-1">
           <a
             href={option.linkUrl}
             target="_blank"

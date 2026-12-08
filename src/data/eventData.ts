@@ -5,21 +5,19 @@ export interface EventDay {
   dateIso: string;
   shortLabel: string;
   fullLabel: string;
-  summary: string;
 }
 
 export interface ScheduleItem {
   id: string;
   dayId: DayId;
-  dateIso: string; // YYYY-MM-DD
-  time: string; // HH:MM CET (UTC+1)
+  dateIso: string; // YYYY-MM-DD CET
+  time: string; // HH:MM CET
   endTime?: string;
   title: string;
   subtitle: string;
-  category: 'venue' | 'training' | 'race' | 'side-event';
+  category: 'venue' | 'training' | 'race';
   highlight?: boolean;
   notes?: string;
-  startListCategory?: 'women-elite' | 'men-elite';
 }
 
 export interface MapPOI {
@@ -34,7 +32,7 @@ export interface MapPOI {
 
 export interface TransitOption {
   id: string;
-  mode: 'tram' | 'train' | 'bus' | 'walk' | 'car';
+  mode: 'subway' | 'train' | 'bus' | 'walk' | 'car';
   title: string;
   summary: string;
   details: string[];
@@ -45,7 +43,7 @@ export interface TransitOption {
 export interface DepartureHub {
   id: string;
   name: string;
-  type: 'major-rail' | 'local-rail' | 'tram';
+  type: 'major-rail' | 'local-rail' | 'subway';
   lat: number;
   lng: number;
   walkMinutesFromPark: number;
@@ -65,72 +63,44 @@ export interface CourseOverlayBounds {
   east: number;
 }
 
-export interface FoodVendor {
-  name: string;
-  item: string;
-  website?: string;
-  placesQuery: string;
-}
-
 export const EVENT_DAYS: EventDay[] = [
-  {
-    id: 'fri',
-    dateIso: '2027-01-29',
-    shortLabel: 'Fri 29 Jan',
-    fullLabel: 'Friday, 29 January 2027',
-    summary: 'Mixed Team Relay & Official Training',
-  },
-  {
-    id: 'sat',
-    dateIso: '2027-01-30',
-    shortLabel: 'Sat 30 Jan',
-    fullLabel: 'Saturday, 30 January 2027',
-    summary: 'Women Junior, Men U23 & Women Elite',
-  },
-  {
-    id: 'sun',
-    dateIso: '2027-01-31',
-    shortLabel: 'Sun 31 Jan',
-    fullLabel: 'Sunday, 31 January 2027',
-    summary: 'Men Junior, Women U23 & Men Elite',
-  },
+  { id: 'fri', dateIso: '2027-01-29', shortLabel: 'Fri 29 Jan', fullLabel: 'Friday, 29 January 2027' },
+  { id: 'sat', dateIso: '2027-01-30', shortLabel: 'Sat 30 Jan', fullLabel: 'Saturday, 30 January 2027' },
+  { id: 'sun', dateIso: '2027-01-31', shortLabel: 'Sun 31 Jan', fullLabel: 'Sunday, 31 January 2027' },
 ];
 
 export const EVENT_META = {
   title: 'Ostend Cyclo-cross Worlds',
   officialName: '2027 UCI Cyclo-cross World Championships',
-  startDateIso: '2027-01-29',
+  dateIso: '2027-01-29',
   endDateIso: '2027-01-31',
   dateDisplay: '29–31 January 2027',
   timezone: 'CET (UTC+1)',
-  ianaTimezone: 'Europe/Brussels',
   venueName: 'Wellington Hippodrome & Beach, Ostend',
-  venueShortName: 'Wellington Hippodrome',
-  venueAddress: 'Koningin Astridlaan 10, 8400 Oostende',
-  venueCenter: { lat: 51.2244, lng: 2.9032 },
-  kusttramHours: 'Every 10–15 min (extra Worlds trams Sat & Sun)',
+  venuePostcode: '8400 Oostende',
+  venueCenter: { lat: 51.2249, lng: 2.9016 },
+  firstEventTime: '08:30',
+  firstRaceTime: '12:35',
+  lastRaceEndTime: '16:20',
+  subwayHours: 'Every 10–15 min (extra Worlds trams Sat & Sun)',
   officialLinks: {
-    website: 'https://www.ostend2027.com',
     uci: 'https://www.uci.org/discipline/cyclo-cross/4V16254a025',
+    ostend: 'https://www.ostend2027.com/en',
+    course: 'https://www.ostend2027.com/en/course',
     deLijn: 'https://www.delijn.be/en/routeplanner/',
     nmbs: 'https://www.belgiantrain.be/en',
     visitOstend: 'https://www.visitoostende.be/en',
-    flandersClassics: 'https://www.flandersclassics.be/en',
   },
   contacts: {
     generalEmail: 'info@ostend2027.com',
-    accessibilityEmail: 'accessibility@ostend2027.com',
+    parkTravelEmail: 'accessibility@ostend2027.com',
   },
 };
 
 /**
  * Default georeferenced WGS84 bounds for the official 2027 Ostend Worlds course map
  * (parcourskaart-wk-oostende-2027, north-up, 1400x1980).
- * Least-squares calibrated (<5m residual) against 7 OpenStreetMap street intersections:
- * Sportstraat x Koningin Astridlaan, Sportstraat x Wellingtonstraat,
- * Maria Theresiastraat x Wellingtonstraat, Velodroomstraat x Maria Theresiastraat,
- * Sportstraat x Velodroomstraat, Nieuwpoortsesteenweg x Heilig-Hartlaan,
- * and Sportstraat x Nieuwpoortsesteenweg.
+ * Least-squares calibrated (<5m residual) against 7 OpenStreetMap street intersections.
  */
 export const DEFAULT_COURSE_BOUNDS: CourseOverlayBounds = {
   south: 51.220812,
@@ -139,22 +109,15 @@ export const DEFAULT_COURSE_BOUNDS: CourseOverlayBounds = {
   east: 2.906294,
 };
 
-export const COURSE_TRACK_BOUNDS: [[number, number], [number, number]] = [
-  [51.2215, 2.8976],
-  [51.2283, 2.9056],
-];
-
-export const COURSE_TRACK_CENTER: [number, number] = [51.2249, 2.9016];
-
 export const SCHEDULE: ScheduleItem[] = [
-  // FRIDAY 29 JANUARY 2027
+  // Friday 29 January 2027
   {
     id: 'fri-doors',
     dayId: 'fri',
     dateIso: '2027-01-29',
     time: '08:30',
     endTime: '09:00',
-    title: 'Venue Gates Open',
+    title: 'Gates Open',
     subtitle: 'Wellington Hippodrome & Beach spectator zones open',
     category: 'venue',
     notes: 'Friday tickets €6 presale (€8 on the gate); children up to 12 enter free with a zero-cost ticket.',
@@ -165,8 +128,8 @@ export const SCHEDULE: ScheduleItem[] = [
     dateIso: '2027-01-29',
     time: '09:00',
     endTime: '11:00',
-    title: 'Official Course Training',
-    subtitle: 'All nations test the Hippodrome turf, bridges, and North Sea beach sand',
+    title: 'Official Training',
+    subtitle: 'Course reconnaissance across the Hippodrome, bridges, and beach sand',
     category: 'training',
   },
   {
@@ -177,7 +140,7 @@ export const SCHEDULE: ScheduleItem[] = [
     endTime: '12:00',
     title: 'Side Event — School Challenge',
     subtitle: 'Local Ostend & Flanders youth cyclo-cross showcase',
-    category: 'side-event',
+    category: 'training',
   },
   {
     id: 'fri-relay',
@@ -186,20 +149,20 @@ export const SCHEDULE: ScheduleItem[] = [
     time: '12:35',
     endTime: '13:30',
     title: 'UCI Mixed Team Relay',
-    subtitle: 'World Championship 6-rider national relay (Junior, U23 & Elite)',
+    subtitle: 'World Championship 6-rider national team relay',
     category: 'race',
     highlight: true,
-    notes: 'First rainbow jerseys of the weekend! Fast, tactical one-lap-per-rider format followed by podium.',
+    notes: 'First rainbow jerseys of the weekend! Podium ceremony follows at Wellington Hippodrome.',
   },
   {
-    id: 'fri-belgian-para',
+    id: 'fri-para',
     dayId: 'fri',
     dateIso: '2027-01-29',
     time: '14:15',
     endTime: '15:15',
     title: 'Belgian Championships (G-Cycling)',
     subtitle: 'Athletes with intellectual impairment and autism on the Worlds circuit',
-    category: 'side-event',
+    category: 'training',
   },
   {
     id: 'fri-train-pm',
@@ -207,22 +170,22 @@ export const SCHEDULE: ScheduleItem[] = [
     dateIso: '2027-01-29',
     time: '15:30',
     endTime: '16:30',
-    title: 'Official Afternoon Training',
+    title: 'Official Training',
     subtitle: 'Final Friday reconnaissance before Saturday championship races',
     category: 'training',
   },
 
-  // SATURDAY 30 JANUARY 2027
+  // Saturday 30 January 2027
   {
     id: 'sat-doors',
     dayId: 'sat',
     dateIso: '2027-01-30',
     time: '08:30',
     endTime: '09:00',
-    title: 'Venue Gates Open',
-    subtitle: 'Allow extra time for Kusttram crowds and entrance security checks',
+    title: 'Gates Open',
+    subtitle: 'Wellington Hippodrome & Beach entrances open',
     category: 'venue',
-    notes: 'Download your digital ticket in advance. Re-entry rules apply at main gates.',
+    notes: 'Allow extra time for Kusttram crowds and entrance checks. Download your digital ticket in advance.',
   },
   {
     id: 'sat-train-am',
@@ -231,7 +194,7 @@ export const SCHEDULE: ScheduleItem[] = [
     time: '09:00',
     endTime: '10:45',
     title: 'Official Training',
-    subtitle: 'Morning course warm-up and beach-sand line checks',
+    subtitle: 'Morning course reconnaissance and beach-sand line checks',
     category: 'training',
   },
   {
@@ -240,8 +203,8 @@ export const SCHEDULE: ScheduleItem[] = [
     dateIso: '2027-01-30',
     time: '11:05',
     endTime: '11:45',
-    title: 'Women Junior World Championship',
-    subtitle: 'UCI Rainbow Jersey race — U19 Women (~40 min)',
+    title: "Women's Junior World Championship",
+    subtitle: 'UCI Cyclo-cross World Championships — U19 Women (~40 min)',
     category: 'race',
     highlight: true,
     notes: 'Defending 2026 champion: Barbora Bukovská (CZE).',
@@ -253,7 +216,7 @@ export const SCHEDULE: ScheduleItem[] = [
     time: '11:45',
     endTime: '12:50',
     title: 'Official Training',
-    subtitle: 'Course open between Women Junior and Men U23 races',
+    subtitle: 'Course reconnaissance between Junior and U23 races',
     category: 'training',
   },
   {
@@ -262,11 +225,11 @@ export const SCHEDULE: ScheduleItem[] = [
     dateIso: '2027-01-30',
     time: '13:10',
     endTime: '14:00',
-    title: 'Men Under 23 World Championship',
-    subtitle: 'UCI Rainbow Jersey race — U23 Men (~50 min)',
+    title: "Men's Under 23 World Championship",
+    subtitle: 'UCI Cyclo-cross World Championships — U23 Men (~50 min)',
     category: 'race',
     highlight: true,
-    notes: 'Defending 2026 champion: Aaron Dockx (BEL). Expect fierce Belgian-Dutch duels on the beach.',
+    notes: 'Defending 2026 champion: Aaron Dockx (BEL).',
   },
   {
     id: 'sat-train-pm',
@@ -275,32 +238,31 @@ export const SCHEDULE: ScheduleItem[] = [
     time: '14:00',
     endTime: '14:50',
     title: 'Official Training — Elite Women',
-    subtitle: 'Final line inspection as tide and wind shift along the North Sea beach',
+    subtitle: 'Final warm-up and line inspection before the Women Elite race',
     category: 'training',
   },
   {
-    id: 'sat-we',
+    id: 'race-women',
     dayId: 'sat',
     dateIso: '2027-01-30',
     time: '15:10',
     endTime: '16:10',
-    title: 'Women Elite World Championship',
-    subtitle: 'UCI Rainbow Jersey main event (~50 min)',
+    title: "Women's Elite World Championship",
+    subtitle: 'UCI Cyclo-cross World Championships (~50 min)',
     category: 'race',
     highlight: true,
-    startListCategory: 'women-elite',
-    notes: 'Saturday headline race! Defending 2026 champion: Lucinda Brand (NED). Podium ceremony follows at Wellington Hippodrome.',
+    notes: 'Saturday headline race! Defending 2026 champion: Lucinda Brand (NED). Podium follows at Wellington Hippodrome.',
   },
 
-  // SUNDAY 31 JANUARY 2027
+  // Sunday 31 January 2027
   {
     id: 'sun-doors',
     dayId: 'sun',
     dateIso: '2027-01-31',
     time: '08:30',
     endTime: '09:00',
-    title: 'Venue Gates Open',
-    subtitle: 'Peak crowd day — arrive early for prime bridge and beach viewing spots',
+    title: 'Gates Open',
+    subtitle: 'Peak crowd day — arrive early for bridge and beach viewing spots',
     category: 'venue',
     notes: 'Extra NMBS trains and De Lijn Kusttrams operate throughout Sunday.',
   },
@@ -311,7 +273,7 @@ export const SCHEDULE: ScheduleItem[] = [
     time: '09:00',
     endTime: '10:45',
     title: 'Official Training',
-    subtitle: 'Morning reconnaissance on the chewed-up Sunday sand and turf',
+    subtitle: 'Morning reconnaissance on the Sunday course',
     category: 'training',
   },
   {
@@ -320,8 +282,8 @@ export const SCHEDULE: ScheduleItem[] = [
     dateIso: '2027-01-31',
     time: '11:05',
     endTime: '11:45',
-    title: 'Men Junior World Championship',
-    subtitle: 'UCI Rainbow Jersey race — U19 Men (~40 min)',
+    title: "Men's Junior World Championship",
+    subtitle: 'UCI Cyclo-cross World Championships — U19 Men (~40 min)',
     category: 'race',
     highlight: true,
     notes: 'Defending 2026 champion: Delano Heeren (NED).',
@@ -342,8 +304,8 @@ export const SCHEDULE: ScheduleItem[] = [
     dateIso: '2027-01-31',
     time: '13:10',
     endTime: '14:00',
-    title: 'Women Under 23 World Championship',
-    subtitle: 'UCI Rainbow Jersey race — U23 Women (~45 min)',
+    title: "Women's Under 23 World Championship",
+    subtitle: 'UCI Cyclo-cross World Championships — U23 Women (~45 min)',
     category: 'race',
     highlight: true,
     notes: 'Defending 2026 champion: Leonie Bentveld (NED).',
@@ -359,17 +321,16 @@ export const SCHEDULE: ScheduleItem[] = [
     category: 'training',
   },
   {
-    id: 'sun-me',
+    id: 'race-men',
     dayId: 'sun',
     dateIso: '2027-01-31',
     time: '15:10',
     endTime: '16:20',
-    title: 'Men Elite World Championship',
-    subtitle: 'UCI Rainbow Jersey finale (~60 min)',
+    title: "Men's Elite World Championship",
+    subtitle: 'UCI Cyclo-cross World Championships (~60 min)',
     category: 'race',
     highlight: true,
-    startListCategory: 'men-elite',
-    notes: 'Championship finale! Defending 2026 champion: Mathieu van der Poel (NED). Rainbow jersey ceremony immediately after the finish.',
+    notes: 'Main event! Defending 2026 champion: Mathieu van der Poel (NED). Rainbow jersey ceremony follows immediately after the finish.',
   },
 ];
 
@@ -379,18 +340,18 @@ export const MAP_POIS: MapPOI[] = [
     id: 'ent-astridlaan',
     name: 'Koningin Astridlaan Main Entrance',
     category: 'entrance',
-    lat: 51.2248,
-    lng: 2.9056,
-    description: 'Primary spectator entrance beside the Royal Galleries. Best access for the Grandstand, Finish, and Fan Zone.',
-    badge: 'Main Entrance',
+    lat: 51.2252,
+    lng: 2.9020,
+    description: 'Primary spectator entrance near Sportstraat and the Royal Galleries.',
+    badge: 'Entrance',
   },
   {
     id: 'ent-renbaan',
-    name: 'Renbaan / Tram Entrance (West)',
+    name: 'Renbaan / Tram Entrance',
     category: 'entrance',
     lat: 51.2224,
-    lng: 2.8994,
-    description: 'Closest entrance to Oostende Renbaan Kusttram stop and western Hippodrome viewing banks.',
+    lng: 2.8986,
+    description: 'Closest entrance to Oostende Renbaan Kusttram stop and Wellington Racecourse.',
     badge: 'Entrance',
   },
   {
@@ -398,184 +359,164 @@ export const MAP_POIS: MapPOI[] = [
     name: 'Beach & Thermae Palace Access',
     category: 'entrance',
     lat: 51.2261,
-    lng: 2.9021,
-    description: 'Direct seafront access along the Zeedijk promenade overlooking the North Sea sand loop and bridge.',
+    lng: 2.9022,
+    description: 'Seafront access along the Koning Boudewijnpromenade overlooking the beach sand loop.',
     badge: 'Beach Access',
-  },
-  {
-    id: 'ent-accessible',
-    name: 'Accessible Entrance & Viewing',
-    category: 'entrance',
-    lat: 51.2239,
-    lng: 2.9061,
-    description: 'Step-free entrance near Wellington Hippodrome main pavilion with dedicated elevated viewing platform.',
-    badge: 'Accessible',
   },
 
   // Course highlights
   {
-    id: 'start-finish',
-    name: 'Start / Finish Straight & Podium',
+    id: 'start',
+    name: 'Start Line',
     category: 'course',
-    lat: 51.2237,
-    lng: 2.9044,
-    description: 'Wide tarmac/grass finish straight in front of the Wellington Hippodrome grandstand and rainbow jersey podium.',
+    lat: 51.2246,
+    lng: 2.9002,
+    description: 'Start straight on the northern side of Wellington Racecourse.',
+    badge: 'Start',
+  },
+  {
+    id: 'finish',
+    name: 'Finish Line & Podium',
+    category: 'course',
+    lat: 51.2235,
+    lng: 2.8993,
+    description: 'Finish straight inside Wellington Racecourse with VIP Tribune and rainbow jersey podium.',
     badge: 'Finish / Podium',
   },
   {
-    id: 'iconic-bridge',
-    name: 'Koningin Astridlaan Crossing Bridge',
-    category: 'course',
-    lat: 51.2252,
-    lng: 2.9016,
-    description: 'Steep 21% elevated wooden bridge carrying riders over the coastal boulevard and tram tracks onto the beach.',
-    badge: 'Iconic Bridge',
-  },
-  {
-    id: 'beach-sand',
-    name: 'North Sea Beach Sand Section',
-    category: 'course',
-    lat: 51.2267,
-    lng: 2.8988,
-    description: 'Signature deep-sand coastal loop along the North Sea waterline — decisive running and riding trenches.',
-    badge: 'Beach Sand',
-  },
-  {
     id: 'pits',
-    name: 'Double-Sided Technical Pits',
+    name: 'Technical Pit Area',
     category: 'course',
-    lat: 51.2229,
-    lng: 2.9022,
-    description: 'High-speed bike changes and pressure washers inside the Hippodrome infield to clear coastal sand.',
+    lat: 51.2225,
+    lng: 2.8992,
+    description: 'Double-sided pit lane for bike changes and pressure washers inside the Hippodrome.',
     badge: 'Pits',
   },
   {
-    id: 'infield-banks',
-    name: 'Hippodrome Infield & Big Screen',
+    id: 'beach-fanzone',
+    name: 'Beach Area & Fan Zone',
     category: 'course',
-    lat: 51.2227,
-    lng: 2.9049,
-    description: 'Technical off-camber turns and sweeping grass straights with panoramic big-screen coverage.',
-    badge: 'Big Screen',
+    lat: 51.2270,
+    lng: 2.9025,
+    description: 'Deep North Sea sand section and beachside spectator Fan Zone near Thermae Palace.',
+    badge: 'Beach',
+  },
+  {
+    id: 'sandhill',
+    name: 'Sandhill & Royal Galleries',
+    category: 'course',
+    lat: 51.2276,
+    lng: 2.9045,
+    description: 'Steep sandhill climb at the eastern end of the beach loop before returning along the Royal Galleries.',
+    badge: 'Sandhill',
   },
 
   // Facilities
   {
-    id: 'fan-zone',
-    name: 'Worlds Fan Zone, Expo & Beer Tent',
+    id: 'fanzone-hippo',
+    name: 'Hippodrome Fan Zone & Planks',
     category: 'facility',
-    lat: 51.2233,
-    lng: 2.9062,
-    description: 'Official merchandise, Belgian food & beer village, giant screens, live DJs, and spectator toilets.',
+    lat: 51.2229,
+    lng: 2.9014,
+    description: 'Infield Fan Zone beside the barriers/planks, big screen, food stalls, and beer tent.',
     badge: 'Fan Zone',
   },
   {
-    id: 'box-office',
-    name: 'Box Office & Free Bike Parking',
+    id: 'vip-tribune',
+    name: 'VIP Area & Tribune',
     category: 'facility',
-    lat: 51.2244,
-    lng: 2.9067,
-    description: 'On-site ticket office, accreditation pickup, and guarded spectator bicycle parking.',
-    badge: 'Box Office',
-  },
-  {
-    id: 'first-aid',
-    name: 'First Aid & Medical Post',
-    category: 'facility',
-    lat: 51.2242,
-    lng: 2.9036,
-    description: 'Belgian Red Cross (Rode Kruis) medical station near the main grandstand.',
-    badge: 'First Aid',
+    lat: 51.2241,
+    lng: 2.8989,
+    description: 'Main grandstand overlooking the start/finish and Hippodrome bridges.',
+    badge: 'Grandstand',
   },
 
-  // Nearby Transit
+  // Nearby Transit Stations
   {
-    id: 'tram-renbaan',
+    id: 'st-koninginnelaan',
+    name: 'Oostende Koninginnelaan (Kusttram)',
+    category: 'transit',
+    lat: 51.2262,
+    lng: 2.9060,
+    description: 'De Lijn Coastal Tram stop near the Royal Galleries (~5 min walk to course).',
+    badge: 'Kusttram',
+  },
+  {
+    id: 'st-renbaan',
     name: 'Oostende Renbaan (Kusttram)',
     category: 'transit',
     lat: 51.2219,
     lng: 2.8980,
-    description: 'De Lijn Coastal Tram stop right beside the Hippodrome (~4 min walk to west entrance).',
+    description: 'De Lijn Coastal Tram stop right beside Wellington Racecourse (~4 min walk).',
     badge: 'Kusttram',
   },
   {
-    id: 'tram-koninginnelaan',
-    name: 'Oostende Koninginnelaan (Kusttram)',
-    category: 'transit',
-    lat: 51.2267,
-    lng: 2.9072,
-    description: 'Coastal Tram stop near the Royal Galleries & Thermae Palace (~5 min walk to main & beach entrances).',
-    badge: 'Kusttram',
-  },
-  {
-    id: 'station-oostende',
-    name: 'Station Oostende (NMBS / Rail)',
+    id: 'st-oostende',
+    name: 'Station Oostende (NMBS)',
     category: 'transit',
     lat: 51.2282,
     lng: 2.9254,
-    description: 'Main Belgian railway terminus (IC trains to Bruges, Ghent, Brussels, Antwerp) + Kusttram Platform 1.',
-    badge: 'Rail Hub',
+    description: 'Main Belgian Rail terminus (IC trains to Bruges, Ghent, Brussels, Antwerp) + Kusttram Platform 1.',
+    badge: 'Rail',
   },
 ];
 
 export const ARRIVAL_TRANSIT_GUIDE: TransitOption[] = [
   {
-    id: 'kusttram',
-    mode: 'tram',
+    id: 'subway',
+    mode: 'subway',
     title: 'De Lijn Kusttram (Coastal Tram)',
-    summary: 'Fastest link from Station Oostende & coastal towns — stops right at the course.',
+    summary: 'Fastest link from Station Oostende & coastal towns — stops right beside the course.',
     details: [
       'From Station Oostende, board at Tram Platform 1 heading toward De Panne (6–8 min ride).',
-      'Oostende Koninginnelaan — ~5 min walk along the covered Royal Galleries to Main & Beach entrances.',
+      'Oostende Koninginnelaan — ~5 min walk along the Royal Galleries to the main & beach entrances.',
       'Oostende Renbaan — ~4 min walk to the western Hippodrome entrance.',
       'Pay via contactless bank card on board, the De Lijn app, or station ticket machines.',
     ],
-    linkLabel: 'De Lijn Route Planner',
+    linkLabel: 'De Lijn route planner',
     linkUrl: EVENT_META.officialLinks.deLijn,
   },
   {
-    id: 'nmbs-train',
+    id: 'train',
     mode: 'train',
-    title: 'NMBS / SNCB Train to Station Oostende',
-    summary: 'Direct InterCity (IC) trains from Bruges (15m), Ghent (40m), Brussels (1h15), and Antwerp (1h45).',
+    title: 'NMBS / SNCB train',
+    summary: 'Direct InterCity (IC) trains to Station Oostende from Bruges (15m), Ghent (40m), and Brussels (1h15).',
     details: [
-      'Station Oostende sits right by the harbour with immediate Kusttram connections outside the main doors.',
-      'Check NMBS Weekend Ticket (50% off return fares Fri evening–Sun) or Event Train offers.',
-      'International visitors via Eurostar to Brussels-Midi connect directly onto the Ostend IC line.',
+      'Station Oostende sits right by the harbour with immediate Kusttram connections outside the front doors.',
+      'Check NMBS Weekend Ticket (50% off return fares) for Saturday & Sunday travel.',
+      'Eurostar arrivals at Brussels-Midi connect directly onto the hourly Ostend IC line.',
     ],
     linkLabel: 'NMBS / SNCB Timetables',
     linkUrl: EVENT_META.officialLinks.nmbs,
   },
   {
-    id: 'walk-cycle',
-    mode: 'walk',
-    title: 'Walk the Royal Galleries or Cycle',
-    summary: 'Scenic 25 min flat seafront walk from Station Oostende; guarded bike parking at venue.',
+    id: 'bus',
+    mode: 'bus',
+    title: 'Local De Lijn buses & shuttles',
+    summary: 'City bus lines and event Park & Ride shuttles serve the Hippodrome corridor.',
     details: [
-      'Walk west along the Zeedijk promenade and sheltered Royal Galleries (Koninklijke Gaanderijen) straight to Thermae Palace.',
-      'Free guarded spectator bicycle parking near the Wellington Hippodrome entrance.',
-      'Blue-bike rental stations are located at Station Oostende.',
+      'Local De Lijn lines stop along Torhoutsesteenweg and Nieuwpoortsesteenweg (5–8 min walk).',
+      'Dedicated Worlds Park & Ride shuttle buses operate on Saturday and Sunday.',
     ],
   },
   {
-    id: 'bus',
-    mode: 'bus',
-    title: 'Local De Lijn Buses & Event Shuttles',
-    summary: 'Local Ostend city buses and dedicated Worlds Park & Ride shuttles.',
+    id: 'walk-cycle',
+    mode: 'walk',
+    title: 'Walk the Royal Galleries or cycle',
+    summary: '~25 min flat seafront walk from Station Oostende; guarded bike parking at venue.',
     details: [
-      'De Lijn city lines serve Koningin Astridlaan and Torhoutsesteenweg with stops 5–8 min from the Hippodrome.',
-      'Dedicated Worlds shuttle buses connect peripheral Park & Ride car parks on Saturday and Sunday.',
+      'Walk west along the Zeedijk promenade and covered Royal Galleries straight to Thermae Palace.',
+      'Free guarded bicycle parking near the Wellington Hippodrome entrance.',
     ],
   },
   {
     id: 'car',
     mode: 'car',
-    title: 'Driving & Park and Ride (No On-Site Parking)',
-    summary: 'A10 motorway into Ostend; follow event P+R signage — Koningin Astridlaan is closed near the venue.',
+    title: 'Park and Ride / car parks (no on-site parking)',
+    summary: 'A10 motorway into Ostend; follow event P+R signs — Koningin Astridlaan is closed near the course.',
     details: [
       'No general spectator car parking at Wellington Hippodrome due to course bridges and road closures.',
-      'Use designated Park & Ride zones on the outskirts of Ostend (e.g. Oosteroever / Maria Hendrikapark / Airport corridor) with shuttle or Kusttram transfer.',
-      'City centre underground car parks (Parking Kursaal, Parking Zeedijk, Parking Station) are a 15–25 min walk or short tram ride away.',
+      'Use peripheral Park & Ride car parks with shuttle/Kusttram connections, or city centre car parks (Parking Kursaal, Parking Zeedijk, Parking Station).',
     ],
   },
 ];
@@ -593,48 +534,14 @@ export const DEPARTURE_HUBS: DepartureHub[] = [
       {
         label: 'Kusttram (Koninginnelaan → Station Oostende)',
         durationMinutes: 14,
-        steps: 'Exit via Main or Beach gate → 5 min walk to Koninginnelaan tram stop → eastbound tram toward Knokke (7 min).',
+        steps: 'Walk 5 min east to Koninginnelaan tram stop → eastbound Kusttram toward Knokke (7 min).',
         tag: 'Fastest',
       },
       {
         label: 'Walk via Royal Galleries & Zeedijk',
         durationMinutes: 26,
-        steps: 'Flat 2.1 km coastal walk east along the promenade and harbour — beats post-race tram queues after the Elite finishes.',
+        steps: 'Flat 2.1 km seafront walk east along the promenade — avoids post-race tram queues after the Elite finishes.',
         tag: 'Queue-Free',
-      },
-    ],
-  },
-  {
-    id: 'tram-koninginnelaan',
-    name: 'Oostende Koninginnelaan (Kusttram East)',
-    type: 'tram',
-    lat: 51.2267,
-    lng: 2.9072,
-    walkMinutesFromPark: 5,
-    notes: 'Best Kusttram stop for heading east toward Ostend city centre, Station Oostende, Bredene, De Haan, and Knokke.',
-    recommendedRoutes: [
-      {
-        label: 'Walk east along Koningin Astridlaan',
-        durationMinutes: 5,
-        steps: 'Exit via Main Entrance and walk 350m east past the Royal Galleries.',
-        tag: 'Nearest Tram',
-      },
-    ],
-  },
-  {
-    id: 'tram-renbaan',
-    name: 'Oostende Renbaan (Kusttram West)',
-    type: 'tram',
-    lat: 51.2219,
-    lng: 2.8980,
-    walkMinutesFromPark: 4,
-    notes: 'Best Kusttram stop for heading west toward Mariakerke, Middelkerke, Nieuwpoort, Koksijde, and De Panne.',
-    recommendedRoutes: [
-      {
-        label: 'Walk via Renbaan West Exit',
-        durationMinutes: 4,
-        steps: 'Exit via the western Hippodrome gate directly onto the coastal tram stop.',
-        tag: 'Westbound',
       },
     ],
   },
@@ -644,7 +551,7 @@ export const DEPARTURE_HUBS: DepartureHub[] = [
     type: 'major-rail',
     lat: 51.1976,
     lng: 3.2178,
-    walkMinutesFromPark: 15,
+    walkMinutesFromPark: 35,
     notes: 'Popular Worlds accommodation base — 15 min direct IC train from Station Oostende (every 30 min).',
     recommendedRoutes: [
       {
@@ -656,23 +563,62 @@ export const DEPARTURE_HUBS: DepartureHub[] = [
     ],
   },
   {
+    id: 'tram-koninginnelaan',
+    name: 'Oostende Koninginnelaan (Kusttram East)',
+    type: 'subway',
+    lat: 51.2262,
+    lng: 2.9060,
+    walkMinutesFromPark: 5,
+    notes: 'Nearest eastbound Kusttram stop for Station Oostende, Bredene, De Haan, Blankenberge, and Knokke.',
+    recommendedRoutes: [
+      {
+        label: 'Walk east via Koningin Astridlaan',
+        durationMinutes: 5,
+        steps: 'Exit via the Main Entrance and walk 350m east past the Royal Galleries.',
+        tag: 'Nearest Tram',
+      },
+    ],
+  },
+  {
+    id: 'tram-renbaan',
+    name: 'Oostende Renbaan (Kusttram West)',
+    type: 'subway',
+    lat: 51.2219,
+    lng: 2.8980,
+    walkMinutesFromPark: 4,
+    notes: 'Nearest westbound Kusttram stop for Mariakerke, Middelkerke, Nieuwpoort, Koksijde, and De Panne.',
+    recommendedRoutes: [
+      {
+        label: 'Walk via Renbaan West Exit',
+        durationMinutes: 4,
+        steps: 'Exit via the western Hippodrome gate directly onto the coastal tram stop.',
+      },
+    ],
+  },
+  {
     id: 'brussels-midi',
     name: 'Brussels-Midi / Zuid (Eurostar Hub)',
     type: 'major-rail',
     lat: 50.8357,
     lng: 4.3366,
-    walkMinutesFromPark: 75,
-    notes: 'Direct hourly IC trains from Station Oostende to Brussels-Midi for Eurostar (London/Paris) and Brussels Airport.',
+    walkMinutesFromPark: 95,
+    notes: 'Direct hourly IC trains from Station Oostende to Brussels-Midi for Eurostar and Brussels Airport.',
     recommendedRoutes: [
       {
         label: 'Kusttram → Station Oostende → IC Train',
         durationMinutes: 95,
         steps: 'Kusttram to Station Oostende → direct IC train via Bruges & Ghent to Brussels-Midi (~1h 15m).',
-        tag: 'International',
       },
     ],
   },
 ];
+
+export interface FoodVendor {
+  name: string;
+  item: string;
+  website?: string;
+  placesQuery: string;
+}
 
 export const FOOD_VENDORS: {
   savoury: FoodVendor[];
@@ -680,58 +626,19 @@ export const FOOD_VENDORS: {
   barsNote: string;
 } = {
   savoury: [
-    {
-      name: 'Frituur & Stoofvlees Village',
-      item: 'Double-fried Belgian frites, beef stew & mayo',
-      placesQuery: 'Frituur Oostende Zeedijk',
-    },
-    {
-      name: 'Ostend Shrimp Croquettes',
-      item: 'Classic garnaalkroketten with fried parsley',
-      placesQuery: 'Garnaalkroketten Oostende',
-    },
-    {
-      name: 'Braadworst & Currywurst Grill',
-      item: 'Hot cyclocross-classic sausages & burgers',
-      placesQuery: 'Wellingtonrenbaan Oostende',
-    },
-    {
-      name: 'Warm Soup & Artisan Sandwiches',
-      item: 'Hot tomato soup, croque-monsieur & wraps',
-      placesQuery: 'Koningin Astridlaan Oostende cafe',
-    },
-    {
-      name: 'Wood-Fired Flatbreads & Pasta',
-      item: 'Hot pasta cups and stone-baked pizzas',
-      placesQuery: 'Italian restaurant Oostende',
-    },
+    { name: 'Frituur & Stoofvlees Village', item: 'Double-fried Belgian frites & beef stew', placesQuery: 'Frituur Oostende' },
+    { name: 'Ostend Shrimp Croquettes', item: 'Classic garnaalkroketten', placesQuery: 'Garnaalkroketten Oostende' },
+    { name: 'Braadworst & Burger Grill', item: 'Hot cyclocross-classic sausages & burgers', placesQuery: 'Wellingtonrenbaan Oostende' },
+    { name: 'Warm Soup & Sandwiches', item: 'Hot tomato soup & croque-monsieur', placesQuery: 'Koningin Astridlaan Oostende cafe' },
   ],
   sweetAndCoffee: [
-    {
-      name: 'Luikse Wafels (Liège Waffles)',
-      item: 'Warm caramelised sugar waffles & hot chocolate',
-      placesQuery: 'Wafels Oostende',
-    },
-    {
-      name: 'Barista Coffee & Glühwein Bar',
-      item: 'Espresso, flat whites, spiced mulled wine & jenever',
-      placesQuery: 'Specialty coffee Oostende',
-    },
-    {
-      name: 'Oliebollen & Smoutebollen Stall',
-      item: 'Freshly fried Flemish winter doughnuts',
-      placesQuery: 'Smoutebollen Oostende',
-    },
+    { name: 'Luikse Wafels', item: 'Warm Liège waffles & hot chocolate', placesQuery: 'Wafels Oostende' },
+    { name: 'Coffee & Glühwein Bar', item: 'Espresso, spiced mulled wine & jenever', placesQuery: 'Specialty coffee Oostende' },
+    { name: 'Smoutebollen Stall', item: 'Freshly fried Flemish winter doughnuts', placesQuery: 'Smoutebollen Oostende' },
   ],
   barsNote:
-    'Cashless payment (Bancontact / Visa / Mastercard / Apple Pay) is standard across the Worlds Fan Zone, Belgian beer tents, and reusable-cup bars.',
+    'Bars and food stalls across the Fan Zone are cashless (Bancontact, Visa, Mastercard, Apple/Google Pay) with reusable cup deposits.',
 };
-
-export const TICKET_PRICES = [
-  { label: 'Friday (Team Relay)', presale: '€6', raceDay: '€8', note: 'Ages 0–12 free (zero-cost ticket required)' },
-  { label: 'Weekend Combi (Sat + Sun)', presale: '€51', raceDay: '€70', note: 'Best value for all 6 individual championship races' },
-  { label: 'Child Combi (Ages 7–12)', presale: '€21', raceDay: '€28', note: 'Ages 0–6 free (zero-cost ticket required)' },
-];
 
 export const PROHIBITED_ITEMS = [
   'Glass bottles, cans, and outside alcohol',
@@ -740,8 +647,8 @@ export const PROHIBITED_ITEMS = [
   'Drones and remote-controlled aircraft',
   'Weapons, knives, multi-tools, and sharp objects',
   'Large suitcases or oversized luggage',
-  'Flagpoles made of metal or hard plastic (flexible poles within limits only)',
+  'Metal or hard-plastic flagpoles',
   'Laser pointers and spray paint cans',
-  'Bikes, e-scooters, and skateboards inside spectator zones (use free bike park)',
-  'Pets inside crowded event enclosures (assistance dogs welcome)',
+  'Bikes and e-scooters inside spectator zones (use free bike park)',
+  'Pets inside crowded enclosures (assistance dogs welcome)',
 ];

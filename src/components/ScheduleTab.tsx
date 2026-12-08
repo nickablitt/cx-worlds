@@ -6,22 +6,15 @@ import {
   Info,
   Sparkles,
   Timer,
-  Trophy,
 } from 'lucide-react';
-import {
-  EVENT_DAYS,
-  EVENT_META,
-  SCHEDULE,
-  type DayId,
-  type ScheduleItem,
-} from '../data/eventData';
+import { EVENT_DAYS, EVENT_META, SCHEDULE, type DayId, type ScheduleItem } from '../data/eventData';
 import { WeatherWidget } from './WeatherWidget';
 import {
-  eventDateTime,
   getCountdownParts,
   getCurrentAndNextEvent,
   getDefaultDayId,
   getScheduleStatus,
+  raceDayDate,
 } from '../utils/time';
 
 interface ScheduleTabProps {
@@ -35,29 +28,24 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
   const [filter, setFilter] = useState<'all' | 'race' | 'training'>('all');
 
   const { current, next } = getCurrentAndNextEvent(now);
-  const firstEventDate = eventDateTime(EVENT_META.startDateIso, '08:30');
-  const lastEventEnd = eventDateTime(EVENT_META.endDateIso, '17:00');
-  const isBeforeEvent = now < firstEventDate;
-  const isAfterEvent = now > lastEventEnd;
-  const nextDate = next ? eventDateTime(next.dateIso, next.time) : firstEventDate;
-  const countdown = getCountdownParts(nextDate, now);
+  const doorsDate = raceDayDate(EVENT_META.firstEventTime, EVENT_META.dateIso);
+  const isBeforeEvent = now < doorsDate;
+  const isAfterEvent = now > raceDayDate('17:00', EVENT_META.endDateIso);
+  const countdown = getCountdownParts(
+    next ? raceDayDate(next.time, next.dateIso) : doorsDate,
+    now
+  );
 
-  const activeDayMeta = EVENT_DAYS.find((d) => d.id === selectedDay) ?? EVENT_DAYS[0];
-  const dayItems = SCHEDULE.filter((item) => item.dayId === selectedDay);
-
-  const filtered = dayItems.filter((item) => {
+  const filtered = SCHEDULE.filter((item) => {
+    if (item.dayId !== selectedDay) return false;
     if (filter === 'all') return true;
     if (filter === 'race') return item.category === 'race';
-    return item.category !== 'race';
+    return item.category === 'training' || item.category === 'venue';
   });
-
-  const nextDayLabel = next
-    ? EVENT_DAYS.find((d) => d.id === next.dayId)?.shortLabel
-    : undefined;
 
   return (
     <div className="space-y-4">
-      {/* Live Status & Countdown Card */}
+      {/* Modern Live Status & Countdown Card */}
       <section className="card-surface rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#EFE8D8]">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-display text-[11px] uppercase tracking-[0.09em]">
@@ -70,19 +58,20 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#8B1538]">
                 <Timer className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  <span className="hidden sm:inline">Countdown to </span>Worlds
+                  <span className="hidden sm:inline">Countdown to </span>Race Day
                 </span>
               </span>
             ) : isAfterEvent ? (
-              <span className="font-semibold text-slate-600">Championships Concluded</span>
+              <span className="font-semibold text-slate-600">Racing Concluded</span>
             ) : (
-              <span className="font-semibold text-amber-800">Worlds Weekend Active</span>
+              <span className="font-semibold text-amber-800">Race Day Active</span>
             )}
             {next && !isAfterEvent && (
               <>
                 <span className="text-slate-300">·</span>
                 <span className="font-medium text-slate-500">
-                  {nextDayLabel} · {next.time} CET
+                  <span className="hidden sm:inline">Next at </span>
+                  {next.time} CET
                 </span>
               </>
             )}
@@ -104,65 +93,48 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
             {current ? current.title : next ? next.title : 'Thank you, Ostend!'}
           </h2>
           <p className="text-[13.5px] sm:text-sm text-slate-600 leading-snug">
-            {current ? current.subtitle : next ? next.subtitle : EVENT_META.officialName}
+            {current
+              ? current.subtitle
+              : next
+                ? next.subtitle
+                : EVENT_META.officialName}
           </p>
         </div>
       </section>
 
-      {/* Ostend Coastal Weather */}
-      <WeatherWidget selectedDayId={selectedDay} />
+      {/* Live Ostend Race-Day Weather */}
+      <WeatherWidget />
 
-      {/* 3-Day Championship Switcher */}
+      {/* 3-Day Switcher */}
       <div className="card-surface rounded-2xl p-1.5 grid grid-cols-3 gap-1.5">
-        {EVENT_DAYS.map((day) => {
-          const active = selectedDay === day.id;
-          return (
-            <button
-              key={day.id}
-              onClick={() => setSelectedDay(day.id)}
-              className={`rounded-xl py-2 px-2 text-center transition-all cursor-pointer ${
-                active
-                  ? 'bg-[#8B1538] text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`}
-            >
-              <div className="font-display text-xs sm:text-sm font-semibold leading-tight">
-                {day.shortLabel}
-              </div>
-              <div
-                className={`text-[10px] leading-tight mt-0.5 truncate ${
-                  active ? 'text-white/85' : 'text-slate-400'
-                }`}
-              >
-                {day.id === 'fri'
-                  ? 'Team Relay'
-                  : day.id === 'sat'
-                    ? 'Women Elite'
-                    : 'Men Elite'}
-              </div>
-            </button>
-          );
-        })}
+        {EVENT_DAYS.map((day) => (
+          <button
+            key={day.id}
+            onClick={() => setSelectedDay(day.id)}
+            className={`rounded-xl py-2 px-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              selectedDay === day.id
+                ? 'bg-[#8B1538] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            {day.shortLabel}
+          </button>
+        ))}
       </div>
 
       {/* Programme Header & Segmented Filter */}
       <section className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div>
-            <h3 className="text-base font-medium tracking-[0.005em] text-slate-900 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#8B1538]" />
-              {activeDayMeta.fullLabel}
-            </h3>
-            <p className="text-[11.5px] text-slate-500 mt-0.5">
-              All times in CET (UTC+1) · {activeDayMeta.summary}
-            </p>
-          </div>
+          <h3 className="text-base font-medium tracking-[0.005em] text-slate-900 flex items-center gap-2">
+            <Clock className="w-4 h-4 text-[#8B1538]" />
+            Race day programme
+          </h3>
           <div className="inline-flex rounded-xl bg-slate-200/75 p-1 text-xs font-semibold">
             {(
               [
                 { id: 'all', label: 'All' },
-                { id: 'race', label: 'Title Races' },
-                { id: 'training', label: 'Training & Side' },
+                { id: 'race', label: 'Races' },
+                { id: 'training', label: 'Doors and Training' },
               ] as const
             ).map((opt) => (
               <button
@@ -193,7 +165,7 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
         </div>
       </section>
 
-      {/* Essential Worlds Reminders Banner */}
+      {/* Essential Gate Reminders Banner */}
       <button
         onClick={() => onNavigateTab('guide')}
         className="w-full text-left card-surface rounded-2xl p-4 hover:border-[#8B1538]/30 transition-all cursor-pointer group"
@@ -204,18 +176,16 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
           </div>
           <div className="text-xs text-slate-600 space-y-1 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-display font-semibold text-sm text-slate-900">
-                Ostend spectator essentials
-              </span>
+              <span className="font-display font-semibold text-sm text-slate-900">Essential gate reminders</span>
               <span className="text-[#8B1538] font-semibold inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
                 Full guide <ArrowUpRight className="w-3.5 h-3.5" />
               </span>
             </div>
             <p className="leading-relaxed">
-              <strong className="text-slate-800">Presale tickets</strong> save up to €19 on Weekend
-              Combi · Take the <strong className="text-slate-800">Kusttram</strong> to Koninginnelaan
+              <strong className="text-slate-800">Presale tickets</strong> save on Weekend Combi ·
+              Take the <strong className="text-slate-800">De Lijn Kusttram</strong> to Koninginnelaan
               or Renbaan · Pack <strong className="text-slate-800">windproof layers &amp; boots</strong>{' '}
-              for the North Sea beach.
+              for the North Sea beach · Download your digital ticket before arriving.
             </p>
           </div>
         </div>
@@ -260,7 +230,8 @@ function ScheduleRow({
 }) {
   const status = getScheduleStatus(item, now);
   const isRace = item.category === 'race';
-  const startListCategory = item.startListCategory ?? null;
+  const startListCategory: 'men-elite' | 'women-elite' | null =
+    item.id === 'race-women' ? 'women-elite' : item.id === 'race-men' ? 'men-elite' : null;
 
   const cardBody = (
     <div className="flex items-stretch gap-3 sm:gap-3.5">
@@ -278,8 +249,8 @@ function ScheduleRow({
         </div>
         {isRace && (
           <span className="inline-flex items-center gap-0.5 rounded-full bg-[#8B1538]/10 px-2 py-0.5 text-[10px] font-semibold text-[#8B1538] leading-tight">
-            <Trophy className="w-2.5 h-2.5" />
-            Worlds
+            <Flag className="w-2.5 h-2.5" />
+            Race
           </span>
         )}
         {item.category === 'training' && (
@@ -287,16 +258,10 @@ function ScheduleRow({
             Training
           </span>
         )}
-        {item.category === 'side-event' && (
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800 leading-tight">
-            <Flag className="w-2.5 h-2.5" />
-            Side
-          </span>
-        )}
         {item.category === 'venue' && (
           <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700 leading-tight">
             <Sparkles className="w-2.5 h-2.5" />
-            Gates
+            Venue
           </span>
         )}
       </div>
@@ -318,7 +283,7 @@ function ScheduleRow({
           </div>
           {startListCategory && (
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#8B1538] shrink-0 pt-0.5 group-hover:translate-x-0.5 transition-transform">
-              Contenders
+              Start list
               <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
           )}
@@ -347,6 +312,7 @@ function ScheduleRow({
 
   return (
     <div className="relative">
+      {/* Timeline Dot */}
       <span
         className={`absolute -left-5 sm:-left-6 top-4 w-3 h-3 rounded-full ring-4 ring-[#F6F1E6] ${
           status === 'live'

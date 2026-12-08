@@ -9,15 +9,13 @@ import {
   Sun,
   Wind,
 } from 'lucide-react';
-import type { DayId } from '../data/eventData';
 import { describeWmoCode, useRaceWeather } from '../hooks/useRaceWeather';
 
 interface WeatherWidgetProps {
   compact?: boolean;
-  selectedDayId?: DayId;
 }
 
-export function WeatherWidget({ compact = false, selectedDayId }: WeatherWidgetProps) {
+export function WeatherWidget({ compact = false }: WeatherWidgetProps) {
   const { data, loading, error } = useRaceWeather();
   const [expanded, setExpanded] = useState(false);
 
@@ -33,23 +31,19 @@ export function WeatherWidget({ compact = false, selectedDayId }: WeatherWidgetP
   if (!data) {
     return (
       <div className="card-surface rounded-2xl p-4 text-xs text-slate-500">
-        {error ?? 'Live Ostend coastal weather will appear here when online.'}
+        {error ?? 'Live weather forecast will appear here when online.'}
       </div>
     );
   }
 
-  const activeDay =
-    data.days.find((d) => d.dayId === selectedDayId) ?? data.days[1] ?? data.days[0];
-  const summary = describeWmoCode(activeDay.weatherCode);
-
-  const coastalTip =
-    data.mode === 'seasonal'
-      ? 'Late January on the Belgian North Sea coast averages 2°–6°C with brisk onshore winds across the beach sand. Live 16-day race-weekend forecast activates mid-January.'
-      : activeDay.precipProbMax >= 50 || activeDay.precipSumMm >= 2
-        ? 'Wet and windswept North Sea forecast — waterproof shell, warm hat, and sand/mud-ready boots strongly advised.'
-        : activeDay.windMaxKmh >= 35
-          ? 'Strong coastal gusts expected along the Zeedijk and beach loop — pack windproof layers.'
-          : 'Crisp winter North Sea conditions — dress in warm layers and sturdy footwear for deep beach sand and damp turf.';
+  const summary = describeWmoCode(data.weatherCode);
+  const mudTip = data.isSeasonalEstimate
+    ? 'Late January on the Belgian North Sea coast averages 2°–6°C with brisk coastal winds. Live 16-day forecast activates mid-January.'
+    : data.precipProbMax >= 50 || data.precipSumMm >= 2
+      ? 'Wet and windy coastal forecast — waterproof boots/wellies and a shell jacket strongly advised.'
+      : data.tempMaxC <= 6
+        ? 'Cold Belgian North Sea winter day — pack thermal layers, hat, and gloves.'
+        : 'Chilly January coastal conditions — bring warm layers and sturdy footwear for deep beach sand and damp turf.';
 
   return (
     <section className="card-surface rounded-2xl overflow-hidden">
@@ -65,16 +59,10 @@ export function WeatherWidget({ compact = false, selectedDayId }: WeatherWidgetP
           </div>
           <div className="min-w-0">
             <div className="font-display text-[11px] font-medium uppercase tracking-[0.09em] text-slate-500">
-              {data.mode === 'forecast'
-                ? `Ostend Forecast · ${activeDay.label}`
-                : `Ostend Coastal Outlook · ${activeDay.label}`}
+              Race Day Forecast
             </div>
             <div className="font-display text-sm sm:text-[15px] font-medium text-slate-900 leading-snug truncate">
-              {data.mode === 'forecast'
-                ? `${summary.label} · ${activeDay.tempMinC}°–${activeDay.tempMaxC}°C`
-                : `Typical Jan: ${activeDay.tempMinC}°–${activeDay.tempMaxC}°C${
-                    data.currentTempC !== undefined ? ` (Now ${data.currentTempC}°C)` : ''
-                  }`}
+              {summary.label} · {data.tempMinC}°–{data.tempMaxC}°C
             </div>
           </div>
         </div>
@@ -82,11 +70,11 @@ export function WeatherWidget({ compact = false, selectedDayId }: WeatherWidgetP
         <div className="flex items-center gap-2 shrink-0">
           <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200/70 px-2 py-1 text-[11px] font-semibold text-slate-600">
             <Droplets className="w-3 h-3 text-sky-600" />
-            {activeDay.precipProbMax}%
+            {data.precipProbMax}%
           </span>
           <span className="hidden sm:inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200/70 px-2 py-1 text-[11px] font-semibold text-slate-600">
             <Wind className="w-3 h-3 text-slate-500" />
-            {activeDay.windMaxKmh} km/h
+            {data.windMaxMph} mph
           </span>
           <ChevronDown
             className={`w-4 h-4 text-slate-400 transition-transform ${
@@ -98,9 +86,10 @@ export function WeatherWidget({ compact = false, selectedDayId }: WeatherWidgetP
 
       {expanded && (
         <div className="px-3.5 sm:px-4 pb-4 pt-2 border-t border-slate-100 space-y-3">
-          {data.mode === 'forecast' && activeDay.hourly.length > 0 && (
+          {/* Hourly Race-Window Strip */}
+          {data.hourly.length > 0 && (
             <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
-              {activeDay.hourly.map((slot) => {
+              {data.hourly.map((slot) => {
                 const slotDesc = describeWmoCode(slot.weatherCode);
                 return (
                   <div
@@ -125,26 +114,9 @@ export function WeatherWidget({ compact = false, selectedDayId }: WeatherWidgetP
             </div>
           )}
 
-          {data.mode === 'seasonal' && data.currentTempC !== undefined && (
-            <div className="rounded-xl bg-sky-50/70 border border-sky-100 px-3 py-2 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
-              <span>
-                <strong>Live in Ostend right now:</strong> {data.currentTempC}°C
-                {data.currentWeatherCode !== undefined
-                  ? ` · ${describeWmoCode(data.currentWeatherCode).label}`
-                  : ''}
-              </span>
-              {data.currentWindKmh !== undefined && (
-                <span className="inline-flex items-center gap-1 text-sky-800 font-semibold">
-                  <Wind className="w-3.5 h-3.5" />
-                  {data.currentWindKmh} km/h
-                </span>
-              )}
-            </div>
-          )}
-
           {!compact && (
             <p className="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-              {coastalTip}
+              {mudTip}
             </p>
           )}
         </div>

@@ -1,12 +1,20 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-.font-coastal-deco {
-  font-family: 'Jost', system-ui, sans-serif;
+@font-face {
+  font-family: 'Hill House';
+  src: url('./assets/HillHouseMedium.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-hill-house {
+  font-family: 'Hill House', 'Jost', system-ui, sans-serif;
 }
 
 @theme {
-  /* Warm coastal sand / archival paper neutral ramp to harmonise with #F6F1E6 */
+  /* Warm archival paper / stone neutral ramp to harmonise with #F6F1E6 Soft Paper */
   --color-slate-50: #f4efe3;
   --color-slate-100: #ece5d5;
   --color-slate-200: #dfd5c2;
@@ -22,6 +30,7 @@
 
 @layer base {
   html {
+    /* Source Sans 3 has a slightly smaller x-height than Inter; 17px base keeps body & UI labels crisp */
     font-size: 17px;
   }
 
@@ -69,6 +78,36 @@
     #009f3d 80%,
     #009f3d 100%
   );
+}
+
+/* Hero light-mode editorial gradient overlay */
+.hero-scrim {
+  background:
+    linear-gradient(
+      95deg,
+      rgba(251, 247, 240, 0.92) 0%,
+      rgba(251, 247, 240, 0.72) 34%,
+      rgba(251, 247, 240, 0.08) 60%,
+      rgba(251, 247, 240, 0) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0) 68%,
+      rgba(255, 255, 255, 0.75) 100%
+    );
+}
+
+@media (max-width: 640px) {
+  .hero-scrim {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(251, 247, 240, 0.12) 0%,
+        rgba(251, 247, 240, 0.62) 56%,
+        rgba(255, 255, 255, 0.96) 100%
+      );
+  }
 }
 
 /* Safe area padding for mobile PWAs */

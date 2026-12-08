@@ -20,11 +20,11 @@ export default defineConfig({
       ],
       manifest: {
         id: './',
-        name: 'Ostend 2027 CX World Championships — Unofficial Guide',
+        name: 'Ostend CX World Championships — Unofficial Guide',
         short_name: 'CX Worlds',
         description:
-          'Unofficial spectator guide for the 2027 UCI Cyclo-cross World Championships at Wellington Hippodrome & North Sea Beach, Ostend: 3-day schedule, contenders, GPS course map overlay, and Kusttram/NMBS travel planner.',
-        theme_color: '#0E3B52',
+          'Unofficial spectator guide for the 2027 UCI Cyclo-cross World Championships at Wellington Hippodrome & Beach, Ostend: live schedule, start list, GPS course map overlay, and public transport travel planner.',
+        theme_color: '#144E5E',
         background_color: '#F6F1E6',
         display: 'standalone',
         orientation: 'portrait-primary',
@@ -53,7 +53,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,woff2,ttf}'],
-        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/i,
