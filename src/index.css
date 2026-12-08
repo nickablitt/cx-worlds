@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+.font-coastal-deco {
+  font-family: 'Jost', system-ui, sans-serif;
+}
+
+@theme {
+  /* Warm coastal sand / archival paper neutral ramp to harmonise with #F6F1E6 */
+  --color-slate-50: #f4efe3;
+  --color-slate-100: #ece5d5;
+  --color-slate-200: #dfd5c2;
+  --color-slate-300: #cbc0aa;
+  --color-slate-400: #9b8f7a;
+  --color-slate-500: #726756;
+  --color-slate-600: #564d40;
+  --color-slate-700: #3f382e;
+  --color-slate-800: #2b2620;
+  --color-slate-900: #211d18;
+  --color-slate-950: #14110d;
+}
+
+@layer base {
+  html {
+    font-size: 17px;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #f6f1e6;
+    color: #211d18;
+    font-family: 'Source Sans 3', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Jost', 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Subtle modern card elevation */
+.card-surface {
+  background: #fffdf8;
+  border: 1px solid rgba(228, 218, 202, 0.92);
+  box-shadow:
+    0 1px 2px rgba(45, 36, 24, 0.04),
+    0 8px 24px -14px rgba(45, 36, 24, 0.1);
+}
+
+/* UCI Rainbow hairline */
+.uci-stripe {
+  background: linear-gradient(
+    90deg,
+    #0085c7 0%,
+    #0085c7 20%,
+    #df0024 20%,
+    #df0024 40%,
+    #111827 40%,
+    #111827 60%,
+    #f4c300 60%,
+    #f4c300 80%,
+    #009f3d 80%,
+    #009f3d 100%
+  );
+}
+
+/* Safe area padding for mobile PWAs */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Leaflet overrides for clean light mode */
+.leaflet-container {
+  font-family: inherit;
+  background: #edf0f4;
+}
+
+.leaflet-image-layer {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e2e8f0;
+  padding: 0;
+}
+
+.leaflet-popup-content {
+  margin: 10px 13px;
+  line-height: 1.45;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(6px);
+}
+
+/* Pulsing GPS dot */
+@keyframes gpsPulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.gps-dot-pulse {
+  animation: gpsPulse 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Directional mobile tab swipe transitions */
+@keyframes tabSlideFromRight {
+  from {
+    opacity: 0.35;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tabSlideFromLeft {
+  from {
+    opacity: 0.35;
+    transform: translate3d(-28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tab-slide-from-right {
+  animation: tabSlideFromRight 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab-slide-from-left {
+  animation: tabSlideFromLeft 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
