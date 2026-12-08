@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Accessibility,
+  AlertTriangle,
   Baby,
   Backpack,
   ChevronDown,
@@ -44,26 +45,8 @@ export function GuideTab() {
       {/* Unofficial Notice */}
       <section className="card-surface rounded-3xl p-5">
         <div className="flex items-start gap-3">
-          <div
-            className="p-2 rounded-xl bg-[#C95D3A]/12 shrink-0"
-            title="A nod to Glasgow's Duke of Wellington statue"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="w-4 h-4"
-              fill="none"
-              aria-hidden="true"
-            >
-              {/* Cone base */}
-              <rect x="3" y="19" width="18" height="2.6" rx="1.1" fill="#C95D3A" />
-              {/* Cone body */}
-              <path
-                d="M10.2 3.2C10.4 2.5 11.1 2 12 2s1.6.5 1.8 1.2L17.6 19H6.4L10.2 3.2Z"
-                fill="#E05A2B"
-              />
-              {/* Classic UK single wide reflective white sleeve */}
-              <path d="M8.6 9h6.8l1.2 5H7.4l1.2-5Z" fill="#FFFDF8" />
-            </svg>
+          <div className="p-2 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-700 shrink-0">
+            <AlertTriangle className="w-4 h-4" />
           </div>
           <div>
             <h2 className="text-[15px] font-medium tracking-[0.005em] text-slate-900">Unofficial spectator companion</h2>
@@ -317,10 +300,10 @@ export function GuideTab() {
         </div>
       </section>
 
-      {/* Feedback & Credits */}
+      {/* Feedback */}
       <section className="rounded-2xl border border-slate-200/90 bg-[#FFFDF8] p-4 shadow-xs space-y-2.5">
         <h3 className="text-[15px] font-medium tracking-[0.005em] text-slate-900">
-          Feedback and credits
+          Feedback
         </h3>
         <p className="text-xs text-slate-600 leading-relaxed">
           Spotted an issue, outdated timing, or have feedback on this guide? Email{' '}
@@ -332,18 +315,6 @@ export function GuideTab() {
             nickablitt@gmail.com
           </a>
           .
-        </p>
-        <p className="text-xs text-slate-500 leading-relaxed pt-1.5 border-t border-slate-100">
-          Main heading set in <span className="font-medium text-slate-700">Hill House</span> by{' '}
-          <a
-            href="https://hicks.design/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-slate-700 underline decoration-slate-300 hover:text-[#8B1538] hover:decoration-[#8B1538]/50 transition-colors"
-          >
-            Jon Hicks
-          </a>
-          , inspired by Charles Rennie Mackintosh&rsquo;s Glasgow Style lettering.
         </p>
       </section>
     </div>

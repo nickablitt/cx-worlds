@@ -302,7 +302,7 @@ export default function App() {
                   </span>
                 )}
               </div>
-              <h1 className="font-hill-house uppercase whitespace-nowrap tracking-[0.025em] sm:tracking-[0.04em] text-[clamp(24px,7.5vw,32px)] sm:text-[31px] font-normal text-slate-950 leading-[1.12] mt-1">
+              <h1 className="font-ostend uppercase whitespace-nowrap tracking-[0.03em] sm:tracking-[0.045em] text-[clamp(21px,6.4vw,29px)] sm:text-[29px] font-semibold text-slate-950 leading-[1.15] mt-1">
                 Ostend Cyclo-cross<span className="hidden sm:inline"> Worlds</span>
               </h1>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] sm:text-[13px] font-medium text-slate-500 leading-tight mt-2">
