@@ -47,7 +47,7 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
     <div className="space-y-4">
       {/* Modern Live Status & Countdown Card */}
       <section className="card-surface rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#E1EDF5]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#E8DEC9]">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-display text-[11px] uppercase tracking-[0.09em]">
             {current ? (
               <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
@@ -55,7 +55,7 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
                 Happening Now
               </span>
             ) : isBeforeEvent ? (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#0C4A6E]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#123849]">
                 <Timer className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   <span className="hidden sm:inline">Countdown to </span>Race Day
@@ -113,7 +113,7 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
             onClick={() => setSelectedDay(day.id)}
             className={`rounded-xl py-2 px-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               selectedDay === day.id
-                ? 'bg-[#0C4A6E] text-white shadow-xs'
+                ? 'bg-[#123849] text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
@@ -126,7 +126,7 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
       <section className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <h3 className="text-base font-medium tracking-[0.005em] text-slate-900 flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#0C4A6E]" />
+            <Clock className="w-4 h-4 text-[#123849]" />
             Race day programme
           </h3>
           <div className="inline-flex rounded-xl bg-slate-200/75 p-1 text-xs font-semibold">
@@ -168,7 +168,7 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
       {/* Essential Gate Reminders Banner */}
       <button
         onClick={() => onNavigateTab('guide')}
-        className="w-full text-left card-surface rounded-2xl p-4 hover:border-[#0C4A6E]/30 transition-all cursor-pointer group"
+        className="w-full text-left card-surface rounded-2xl p-4 hover:border-[#123849]/30 transition-all cursor-pointer group"
       >
         <div className="flex items-start gap-3.5">
           <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-700 shrink-0">
@@ -177,7 +177,7 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
           <div className="text-xs text-slate-600 space-y-1 flex-1">
             <div className="flex items-center justify-between gap-2">
               <span className="font-display font-semibold text-sm text-slate-900">Essential gate reminders</span>
-              <span className="text-[#0C4A6E] font-semibold inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+              <span className="text-[#123849] font-semibold inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
                 Full guide <ArrowUpRight className="w-3.5 h-3.5" />
               </span>
             </div>
@@ -207,7 +207,7 @@ function InlineCountdownUnit({
     <span className="inline-flex items-baseline gap-0.5">
       <span
         className={`text-lg sm:text-[19px] font-medium leading-none ${
-          accent ? 'text-[#0C4A6E]' : 'text-slate-900'
+          accent ? 'text-[#123849]' : 'text-slate-900'
         }`}
       >
         {value}
@@ -241,14 +241,14 @@ function ScheduleRow({
             status === 'live'
               ? 'text-emerald-700'
               : isRace
-                ? 'text-[#0C4A6E]'
+                ? 'text-[#123849]'
                 : 'text-slate-700'
           }`}
         >
           {item.time}
         </div>
         {isRace && (
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-[#0C4A6E]/10 px-2 py-0.5 text-[10px] font-semibold text-[#0C4A6E] leading-tight">
+          <span className="inline-flex items-center gap-0.5 rounded-full bg-[#123849]/10 px-2 py-0.5 text-[10px] font-semibold text-[#123849] leading-tight">
             <Flag className="w-2.5 h-2.5" />
             Race
           </span>
@@ -282,7 +282,7 @@ function ScheduleRow({
             )}
           </div>
           {startListCategory && (
-            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#0C4A6E] shrink-0 pt-0.5 group-hover:translate-x-0.5 transition-transform">
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#123849] shrink-0 pt-0.5 group-hover:translate-x-0.5 transition-transform">
               Start list
               <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
@@ -304,7 +304,7 @@ function ScheduleRow({
     status === 'live'
       ? '!border-emerald-300 !bg-emerald-50/40'
       : startListCategory
-        ? 'hover:border-[#0C4A6E]/40 cursor-pointer group w-full text-left'
+        ? 'hover:border-[#123849]/40 cursor-pointer group w-full text-left'
         : isRace
           ? 'hover:border-slate-300'
           : 'bg-white/85'
@@ -314,11 +314,11 @@ function ScheduleRow({
     <div className="relative">
       {/* Timeline Dot */}
       <span
-        className={`absolute -left-5 sm:-left-6 top-4 w-3 h-3 rounded-full ring-4 ring-[#EFF5F9] ${
+        className={`absolute -left-5 sm:-left-6 top-4 w-3 h-3 rounded-full ring-4 ring-[#EAE0CE] ${
           status === 'live'
             ? 'bg-emerald-500'
             : isRace
-              ? 'bg-[#0C4A6E]'
+              ? 'bg-[#123849]'
               : 'bg-slate-300'
         }`}
       />

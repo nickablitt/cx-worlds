@@ -256,7 +256,7 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EFF5F9] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#EAE0CE] text-slate-900">
       {/* Subtle 2.5px UCI Rainbow Top Hairline */}
       <div className="h-[3px] w-full uci-stripe sticky top-0 z-50" />
 
@@ -266,11 +266,11 @@ export default function App() {
           activeTab === 'map' ? 'hidden sm:block' : ''
         }`}
       >
-        <div className="relative overflow-hidden sm:rounded-3xl border-b sm:border border-[#CFE0EC] bg-[#FCFEFF] shadow-[0_12px_36px_-18px_rgba(45,36,24,0.16)]">
+        <div className="relative overflow-hidden sm:rounded-3xl border-b sm:border border-[#234D61] bg-[#123849] shadow-[0_14px_38px_-16px_rgba(14,38,50,0.38)]">
           {/* Full-Bleed Crisp Art Deco Banner (half-speed parallax as page closes the window) */}
           <div
             ref={bannerWrapRef}
-            className={`relative w-full bg-[#0C4A6E] overflow-hidden ${
+            className={`relative w-full bg-[#123849] overflow-hidden ${
               isIos ? 'aspect-[16/7] sm:aspect-[16/5.5] max-h-56' : 'aspect-[1376/768]'
             }`}
           >
@@ -284,15 +284,15 @@ export default function App() {
             />
           </div>
 
-          {/* Crisp Title & Status Band Below Artwork */}
-          <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FCFEFF] flex flex-wrap items-start justify-between gap-3 border-t-2 border-[#D97706]/40">
+          {/* Deep Ocean Title & Status Band Below Artwork */}
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#123849] flex flex-wrap items-start justify-between gap-3 border-t-2 border-[#C85A34]">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-display">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0C4A6E]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#EBB35E]">
                   UCI World Championships
                 </span>
-                <span className="text-slate-300 text-[11px]">·</span>
-                <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">
+                <span className="text-white/30 text-[11px]">·</span>
+                <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#B8CED9]">
                   Unofficial App
                 </span>
                 {isOffline && (
@@ -302,15 +302,15 @@ export default function App() {
                   </span>
                 )}
               </div>
-              <h1 className="font-ostend uppercase whitespace-nowrap tracking-[0.025em] sm:tracking-[0.03em] text-[clamp(27px,8vw,36px)] sm:text-[36px] font-bold text-slate-950 leading-[1.06] mt-1">
+              <h1 className="font-ostend uppercase whitespace-nowrap tracking-[0.025em] sm:tracking-[0.03em] text-[clamp(27px,8vw,36px)] sm:text-[36px] font-bold text-[#FBF7EE] leading-[1.06] mt-1">
                 Ostend Cyclo-cross<span className="hidden sm:inline"> Worlds</span>
               </h1>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] sm:text-[13px] font-medium text-slate-500 leading-tight mt-2">
-                <span className="inline-flex items-center gap-1 text-slate-600">
-                  <MapPin className="w-3 h-3 text-[#D97706]" />
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] sm:text-[13px] font-medium text-[#C5D8E2] leading-tight mt-2">
+                <span className="inline-flex items-center gap-1 text-[#EAF2F6]">
+                  <MapPin className="w-3 h-3 text-[#EBB35E]" />
                   Wellington Hippodrome &amp; Beach, Ostend
                 </span>
-                <span className="text-slate-300 hidden sm:inline">•</span>
+                <span className="text-white/30 hidden sm:inline">•</span>
                 <span>{EVENT_META.dateDisplay}</span>
               </div>
             </div>
@@ -318,7 +318,7 @@ export default function App() {
             {(installPrompt || isIosBrowser) && (
               <button
                 onClick={() => void handleInstallClick()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#0C4A6E] hover:bg-[#083A57] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#C85A34] hover:bg-[#B24D2A] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
                 Install App
@@ -327,8 +327,8 @@ export default function App() {
           </div>
 
           {/* Desktop / Tablet Integrated Pill Tab Bar */}
-          <div className="hidden sm:block px-4 py-2.5 bg-[#FCFEFF] border-t border-[#DCE9F2]">
-            <div className="grid grid-cols-5 gap-1 bg-[#E1EDF5]/85 p-1 rounded-2xl">
+          <div className="hidden sm:block px-4 py-2.5 bg-[#0E2D3B] border-t border-[#234D61]">
+            <div className="grid grid-cols-5 gap-1 bg-[#0A222D]/80 p-1 rounded-2xl">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -338,8 +338,8 @@ export default function App() {
                     onClick={() => switchTab(tab.id)}
                     className={`inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       active
-                        ? 'bg-white text-[#0C4A6E] shadow-xs ring-1 ring-slate-200/70'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#1E5269] text-white shadow-xs ring-1 ring-white/15'
+                        : 'text-[#9AB5C2] hover:text-white'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -397,7 +397,7 @@ export default function App() {
         aria-label="Primary"
         className="sm:hidden fixed bottom-0 inset-x-0 z-50 px-2.5 pb-safe pointer-events-none"
       >
-        <div className="pointer-events-auto max-w-md mx-auto grid grid-cols-5 gap-0.5 p-1.5 rounded-2xl bg-[#FCFEFF]/95 backdrop-blur-xl border border-[#CFE0EC] shadow-[0_12px_32px_-6px_rgba(45,36,24,0.18)]">
+        <div className="pointer-events-auto max-w-md mx-auto grid grid-cols-5 gap-0.5 p-1.5 rounded-2xl bg-[#123849]/95 backdrop-blur-xl border border-[#234D61] shadow-[0_12px_32px_-6px_rgba(14,38,50,0.35)]">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -407,8 +407,8 @@ export default function App() {
                 onClick={() => switchTab(tab.id)}
                 className={`flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#0C4A6E]/10 text-[#0C4A6E]'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-[#1E5269] text-[#FBF7EE]'
+                    : 'text-[#9AB5C2] hover:text-white'
                 }`}
               >
                 <Icon className={`w-5 h-5 ${active ? 'stroke-[2.3]' : 'stroke-[1.8]'}`} />
