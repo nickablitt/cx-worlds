@@ -86,14 +86,16 @@ export const EVENT_META = {
   officialLinks: {
     uci: 'https://www.uci.org/discipline/cyclo-cross/4V16254a025',
     ostend: 'https://www.ostend2027.com/en',
+    faq: 'https://www.ostend2027.com/en/frequently-asked-questions',
     course: 'https://www.ostend2027.com/en/course',
+    mobility: 'https://www.ostend2027.com/en/mobility',
     deLijn: 'https://www.delijn.be/en/routeplanner/',
     nmbs: 'https://www.belgiantrain.be/en',
     visitOstend: 'https://www.visitoostende.be/en',
   },
   contacts: {
-    generalEmail: 'info@ostend2027.com',
-    parkTravelEmail: 'accessibility@ostend2027.com',
+    generalEmail: 'tickets@flandersclassics.be',
+    parkTravelEmail: 'celine.steyaert@inter.vlaanderen',
   },
 };
 
@@ -625,30 +627,16 @@ export const FOOD_VENDORS: {
   sweetAndCoffee: FoodVendor[];
   barsNote: string;
 } = {
-  savoury: [
-    { name: 'Frituur & Stoofvlees Village', item: 'Double-fried Belgian frites & beef stew', placesQuery: 'Frituur Oostende' },
-    { name: 'Ostend Shrimp Croquettes', item: 'Classic garnaalkroketten', placesQuery: 'Garnaalkroketten Oostende' },
-    { name: 'Braadworst & Burger Grill', item: 'Hot cyclocross-classic sausages & burgers', placesQuery: 'Wellingtonrenbaan Oostende' },
-    { name: 'Warm Soup & Sandwiches', item: 'Hot tomato soup & croque-monsieur', placesQuery: 'Koningin Astridlaan Oostende cafe' },
-  ],
-  sweetAndCoffee: [
-    { name: 'Luikse Wafels', item: 'Warm Liège waffles & hot chocolate', placesQuery: 'Wafels Oostende' },
-    { name: 'Coffee & Glühwein Bar', item: 'Espresso, spiced mulled wine & jenever', placesQuery: 'Specialty coffee Oostende' },
-    { name: 'Smoutebollen Stall', item: 'Freshly fried Flemish winter doughnuts', placesQuery: 'Smoutebollen Oostende' },
-  ],
+  savoury: [],
+  sweetAndCoffee: [],
   barsNote:
-    'Bars and food stalls across the Fan Zone are cashless (Bancontact, Visa, Mastercard, Apple/Google Pay) with reusable cup deposits.',
+    'TBC — Official food & drink vendors and party tent lineup will be announced on ostend2027.com closer to the event. Reusable cups are used across the event site.',
 };
 
 export const PROHIBITED_ITEMS = [
-  'Glass bottles, cans, and outside alcohol',
-  'Pyrotechnics, flares, smoke bombs, and fireworks',
-  'Air horns, megaphones, and amplified sound systems',
-  'Drones and remote-controlled aircraft',
-  'Weapons, knives, multi-tools, and sharp objects',
-  'Large suitcases or oversized luggage',
-  'Metal or hard-plastic flagpoles',
-  'Laser pointers and spray paint cans',
-  'Bikes and e-scooters inside spectator zones (use free bike park)',
-  'Pets inside crowded enclosures (assistance dogs welcome)',
+  'Bringing your own drinks onto the event site (reusable cups are used on site)',
+  'Flags with poles or telescopic poles',
+  'Smoking outside the designated smoking areas',
+  'Dogs inside VIP areas (leashed dogs are permitted on the general event site)',
+  'Full security & bag-size rules: TBC on ostend2027.com closer to the event',
 ];

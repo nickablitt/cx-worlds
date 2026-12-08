@@ -182,10 +182,11 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
               </span>
             </div>
             <p className="leading-relaxed">
-              <strong className="text-slate-800">Presale tickets</strong> save on Weekend Combi ·
-              Take the <strong className="text-slate-800">De Lijn Kusttram</strong> to Koninginnelaan
-              or Renbaan · Pack <strong className="text-slate-800">windproof layers &amp; boots</strong>{' '}
-              for the North Sea beach · Download your digital ticket before arriving.
+              <strong className="text-slate-800">Re-entry allowed</strong> with wristband ·{' '}
+              <strong className="text-slate-800">No own drinks</strong> or lockers on site ·{' '}
+              <strong className="text-slate-800">No flagpoles</strong> · Take the{' '}
+              <strong className="text-slate-800">De Lijn Kusttram</strong> to Koninginnelaan or
+              Renbaan.
             </p>
           </div>
         </div>
