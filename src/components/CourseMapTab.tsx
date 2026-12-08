@@ -76,11 +76,12 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
   const [bounds, setBounds] = useState<CourseOverlayBounds>(loadSavedBounds);
   const [followGps, setFollowGps] = useState<boolean>(false);
 
-  const distFromVenue = useMemo(() => {
+  const distFromPark = useMemo(() => {
     if (!geo.position) return null;
     return distanceKm(geo.position, EVENT_META.venueCenter);
   }, [geo.position]);
 
+  // Initialize Leaflet map once
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
@@ -96,8 +97,9 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
       fadeAnimation: false,
       doubleClickZoom: !isTouchDevice,
     });
-    map.fitBounds(COURSE_TRACK_BOUNDS, { padding: [20, 20], maxZoom: 16.5 });
+    map.fitBounds(COURSE_TRACK_BOUNDS, { padding: [20, 20], maxZoom: 17 });
 
+    // Show +/- zoom controls on desktop; mobile relies on clean pinch-to-zoom
     if (window.innerWidth >= 640) {
       L.control.zoom({ position: 'bottomright' }).addTo(map);
     }
@@ -141,6 +143,225 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
       setFollowGps(false);
     });
 
+    // Google Maps-style one-handed zoom: tap, then tap-and-hold & drag down (zoom in) / up (zoom out)
+    // Uses Leaflet's own native TouchZoom pipeline (_moveStart -> _move(pinch) -> _animateZoom)
+    // so scaled tiles stay visible underneath while crisp new tiles load with zero blank gap.
+    type LeafletInternalMap = L.Map & {
+      _moveStart: (zoomChanged?: boolean, noMoveStart?: boolean) => void;
+      _move: (center: L.LatLng, zoom: number, data?: Record<string, unknown>) => void;
+      _animateZoom: (
+        center: L.LatLng,
+        zoom: number,
+        startAnim?: boolean,
+        noUpdate?: boolean | number
+      ) => void;
+      _limitZoom: (zoom: number) => number;
+    };
+    const internalMap = map as LeafletInternalMap;
+    const container = map.getContainer();
+    let lastTapTime = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+    let touchStartTime = 0;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let oneHandZoomActive = false;
+    let oneHandZoomMoved = false;
+    let oneHandStartY = 0;
+    let oneHandStartZoom = 16;
+    let oneHandTargetZoom = 16;
+    let oneHandCenter: L.LatLng = map.getCenter();
+    let zoomRafId = 0;
+
+    const finishOneHandZoom = (commit: boolean) => {
+      if (zoomRafId) {
+        window.cancelAnimationFrame(zoomRafId);
+        zoomRafId = 0;
+      }
+      map.dragging.enable();
+      if (commit && oneHandZoomMoved) {
+        internalMap._animateZoom(
+          oneHandCenter,
+          internalMap._limitZoom(oneHandTargetZoom),
+          true,
+          map.options.zoomSnap
+        );
+      } else if (!commit && oneHandZoomMoved) {
+        internalMap._animateZoom(oneHandCenter, oneHandStartZoom, true, map.options.zoomSnap);
+      }
+      oneHandZoomActive = false;
+      oneHandZoomMoved = false;
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        if (oneHandZoomActive) {
+          finishOneHandZoom(false);
+        }
+        lastTapTime = 0;
+        return;
+      }
+      const t = e.touches[0];
+      const now = Date.now();
+      touchStartTime = now;
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+
+      const dt = now - lastTapTime;
+      const dist = Math.hypot(t.clientX - lastTapX, t.clientY - lastTapY);
+      if (dt > 0 && dt < 340 && dist < 48) {
+        oneHandZoomActive = true;
+        oneHandZoomMoved = false;
+        oneHandStartY = t.clientY;
+        oneHandStartZoom = map.getZoom();
+        oneHandTargetZoom = oneHandStartZoom;
+        oneHandCenter = map.getCenter();
+        map.dragging.disable();
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!oneHandZoomActive) return;
+      if (e.touches.length !== 1) {
+        finishOneHandZoom(false);
+        return;
+      }
+      const t = e.touches[0];
+      const dy = t.clientY - oneHandStartY;
+      if (!oneHandZoomMoved && Math.abs(dy) > 6) {
+        oneHandZoomMoved = true;
+        internalMap._moveStart(true, false);
+      }
+      if (oneHandZoomMoved) {
+        e.preventDefault();
+        oneHandTargetZoom = Math.max(
+          map.getMinZoom(),
+          Math.min(map.getMaxZoom(), oneHandStartZoom + dy / 110)
+        );
+        if (!zoomRafId) {
+          zoomRafId = window.requestAnimationFrame(() => {
+            zoomRafId = 0;
+            internalMap._move(oneHandCenter, oneHandTargetZoom, { pinch: true, round: false });
+          });
+        }
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (oneHandZoomActive) {
+        if (oneHandZoomMoved) {
+          finishOneHandZoom(true);
+        } else {
+          finishOneHandZoom(false);
+          // Plain double-tap without drag: zoom in +1 smoothly at tap point
+          const rect = container.getBoundingClientRect();
+          const pt = L.point(touchStartX - rect.left, touchStartY - rect.top);
+          const latLng = map.containerPointToLatLng(pt);
+          map.setView(latLng, Math.min(map.getMaxZoom(), map.getZoom() + 1), { animate: true });
+        }
+        lastTapTime = 0;
+        return;
+      }
+
+      if (e.changedTouches.length === 1 && e.touches.length === 0) {
+        const t = e.changedTouches[0];
+        const dt = Date.now() - touchStartTime;
+        const dist = Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY);
+        if (dt < 240 && dist < 16) {
+          lastTapTime = Date.now();
+          lastTapX = t.clientX;
+          lastTapY = t.clientY;
+        } else {
+          lastTapTime = 0;
+        }
+      }
+    };
+
+    const onTouchCancel = () => {
+      if (oneHandZoomActive) {
+        finishOneHandZoom(false);
+      }
+    };
+
+    // Smooth Windows/macOS trackpad pinch-to-zoom (synthetic wheel events with ctrlKey)
+    // Uses the same continuous Leaflet TouchZoom pipeline so trackpad pinch zooms fluidly
+    // around the cursor instead of taking tiny 0.1-step Leaflet ScrollWheelZoom jumps.
+    let trackpadPinchActive = false;
+    let trackpadZoom = map.getZoom();
+    let trackpadCenter: L.LatLng = map.getCenter();
+    let trackpadAnchorLatLng: L.LatLng = map.getCenter();
+    let trackpadAnchorOffset: L.Point = L.point(0, 0);
+    let trackpadRafId = 0;
+    let trackpadEndTimer = 0;
+
+    const finishTrackpadPinch = () => {
+      if (trackpadEndTimer) {
+        window.clearTimeout(trackpadEndTimer);
+        trackpadEndTimer = 0;
+      }
+      if (trackpadRafId) {
+        window.cancelAnimationFrame(trackpadRafId);
+        trackpadRafId = 0;
+      }
+      if (!trackpadPinchActive) return;
+      trackpadPinchActive = false;
+      internalMap._animateZoom(
+        trackpadCenter,
+        internalMap._limitZoom(trackpadZoom),
+        true,
+        map.options.zoomSnap
+      );
+    };
+
+    const onTrackpadWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const rawDelta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      if (rawDelta === 0) return;
+
+      const cursorPoint = map.mouseEventToContainerPoint(e);
+      const halfSize = map.getSize().divideBy(2);
+
+      if (!trackpadPinchActive) {
+        trackpadPinchActive = true;
+        trackpadZoom = map.getZoom();
+        trackpadCenter = map.getCenter();
+        trackpadAnchorLatLng = map.containerPointToLatLng(cursorPoint);
+        trackpadAnchorOffset = cursorPoint.subtract(halfSize);
+        internalMap._moveStart(true, false);
+      }
+
+      const zoomStep = Math.max(-0.35, Math.min(0.35, -rawDelta * 0.012));
+      trackpadZoom = Math.max(
+        map.getMinZoom(),
+        Math.min(map.getMaxZoom(), trackpadZoom + zoomStep)
+      );
+
+      const projectedAnchor = map.project(trackpadAnchorLatLng, trackpadZoom);
+      trackpadCenter = map.unproject(projectedAnchor.subtract(trackpadAnchorOffset), trackpadZoom);
+
+      if (!trackpadRafId) {
+        trackpadRafId = window.requestAnimationFrame(() => {
+          trackpadRafId = 0;
+          if (!trackpadPinchActive) return;
+          internalMap._move(trackpadCenter, trackpadZoom, { pinch: true, round: false });
+        });
+      }
+
+      if (trackpadEndTimer) {
+        window.clearTimeout(trackpadEndTimer);
+      }
+      trackpadEndTimer = window.setTimeout(finishTrackpadPinch, 110);
+    };
+
+    container.addEventListener('touchstart', onTouchStart, { passive: true });
+    container.addEventListener('touchmove', onTouchMove, { passive: false });
+    container.addEventListener('touchend', onTouchEnd, { passive: true });
+    container.addEventListener('touchcancel', onTouchCancel, { passive: true });
+    container.addEventListener('wheel', onTrackpadWheel, { capture: true, passive: false });
+
     mapRef.current = map;
     overlayRef.current = overlay;
     poiLayerRef.current = poiLayer;
@@ -148,6 +369,13 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
     setTimeout(() => map.invalidateSize(), 150);
 
     return () => {
+      if (trackpadEndTimer) window.clearTimeout(trackpadEndTimer);
+      if (trackpadRafId) window.cancelAnimationFrame(trackpadRafId);
+      container.removeEventListener('touchstart', onTouchStart);
+      container.removeEventListener('touchmove', onTouchMove);
+      container.removeEventListener('touchend', onTouchEnd);
+      container.removeEventListener('touchcancel', onTouchCancel);
+      container.removeEventListener('wheel', onTrackpadWheel, { capture: true });
       map.remove();
       mapRef.current = null;
       overlayRef.current = null;
@@ -158,12 +386,14 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Update overlay opacity
   useEffect(() => {
     if (overlayRef.current) {
       overlayRef.current.setOpacity(opacity);
     }
   }, [opacity]);
 
+  // Update overlay bounds when calibrated
   useEffect(() => {
     if (overlayRef.current) {
       overlayRef.current.setBounds(
@@ -177,6 +407,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
     }
   }, [bounds]);
 
+  // Render POI pins
   useEffect(() => {
     const group = poiLayerRef.current;
     if (!group) return;
@@ -213,6 +444,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
     }
   }, [showPois, poiFilter, geo.position]);
 
+  // Update GPS dot and accuracy ring
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -269,7 +501,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
   const handleModeChange = (mode: LayerMode) => {
     setLayerMode(mode);
     if (mode === 'course') setOpacity(1);
-    if (mode === 'blend') setOpacity(0.65);
+    if (mode === 'blend') setOpacity(0.58);
     if (mode === 'street') setOpacity(0);
   };
 
@@ -283,11 +515,11 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
     }
   };
 
-  const handleCenterVenue = () => {
+  const handleCenterPark = () => {
     setFollowGps(false);
     mapRef.current?.fitBounds(COURSE_TRACK_BOUNDS, {
       padding: [20, 20],
-      maxZoom: 16.5,
+      maxZoom: 17,
       animate: true,
     });
   };
@@ -321,7 +553,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
       {/* Full-Bleed Map Canvas */}
       <div ref={mapContainerRef} className="w-full h-full z-0" />
 
-      {/* Top Floating Bar: 3-way Course/Blend/Map Switcher + Options Icon */}
+      {/* Minimal Top Floating Bar: 3-way Course/Blend/Map Switcher + Options Icon */}
       <div className="absolute top-3 inset-x-3 z-[400] flex items-center justify-between gap-2 pointer-events-none">
         <div className="pointer-events-auto inline-flex rounded-full bg-white/92 backdrop-blur-md p-1 shadow-md border border-slate-200/90 text-xs font-semibold">
           {(
@@ -358,9 +590,10 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
         </button>
       </div>
 
-      {/* Collapsible Floating Options Panel */}
+      {/* Collapsible Floating Options Panel (Opacity, Pins, Align) */}
       {showOptions && (
         <div className="absolute top-14 left-3 right-3 sm:left-auto sm:w-80 z-[410] rounded-2xl bg-white/96 backdrop-blur-lg border border-slate-200 shadow-xl p-3.5 space-y-3">
+          {/* Opacity Slider */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-slate-700 inline-flex items-center gap-1.5">
@@ -381,7 +614,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
                 const val = parseFloat(e.target.value);
                 setOpacity(val);
                 if (val === 0) setLayerMode('street');
-                else if (val >= 0.9) setLayerMode('course');
+                else if (val >= 0.85) setLayerMode('course');
                 else setLayerMode('blend');
               }}
               className="w-full accent-[#8B1538] h-1.5 bg-slate-200 rounded-lg cursor-pointer"
@@ -389,6 +622,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
             />
           </div>
 
+          {/* Pins Toggle & Filters */}
           <div className="pt-2 border-t border-slate-100 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-700">Venue Pins</span>
@@ -433,13 +667,14 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
             )}
           </div>
 
+          {/* Optional Fine-Tune Alignment */}
           <div className="pt-2 border-t border-slate-100 space-y-2">
             <button
               onClick={() => {
                 setShowAlign((v) => !v);
                 if (!showAlign && opacity < 0.2) {
                   setLayerMode('blend');
-                  setOpacity(0.65);
+                  setOpacity(0.6);
                 }
               }}
               className="w-full flex items-center justify-between text-xs font-semibold text-slate-700 cursor-pointer"
@@ -450,37 +685,37 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
             {showAlign && (
               <div className="flex flex-wrap items-center gap-1.5 text-xs pt-1">
                 <button
-                  onClick={() => nudgeBounds(0.00008, 0)}
+                  onClick={() => nudgeBounds(0.00006, 0)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
                   ↑ N
                 </button>
                 <button
-                  onClick={() => nudgeBounds(-0.00008, 0)}
+                  onClick={() => nudgeBounds(-0.00006, 0)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
                   ↓ S
                 </button>
                 <button
-                  onClick={() => nudgeBounds(0, -0.00012)}
+                  onClick={() => nudgeBounds(0, -0.0001)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
                   ← W
                 </button>
                 <button
-                  onClick={() => nudgeBounds(0, 0.00012)}
+                  onClick={() => nudgeBounds(0, 0.0001)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
                   → E
                 </button>
                 <button
-                  onClick={() => scaleBounds(1.02)}
+                  onClick={() => scaleBounds(1.015)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
                   +
                 </button>
                 <button
-                  onClick={() => scaleBounds(0.98)}
+                  onClick={() => scaleBounds(0.985)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
                   −
@@ -498,12 +733,12 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
         </div>
       )}
 
-      {/* Floating GPS & Re-Center Buttons */}
+      {/* Compact Floating GPS & Re-Center Buttons (Bottom-Right) */}
       <div className="absolute bottom-7 right-3 z-[400] flex flex-col gap-2">
         <button
-          onClick={handleCenterVenue}
-          aria-label="Center on Ostend course"
-          title="Center on Ostend course"
+          onClick={handleCenterPark}
+          aria-label="Center on course"
+          title="Center on course"
           className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 border border-slate-200 shadow-md transition-colors cursor-pointer"
         >
           <Crosshair className="w-4 h-4 text-[#8B1538]" />
@@ -522,7 +757,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
         </button>
       </div>
 
-      {/* GPS Status Pill */}
+      {/* Compact GPS Status Pill (only shown when GPS active or error) */}
       {(geo.position || geo.error) && (
         <div className="absolute bottom-7 left-3 right-16 z-[400] pointer-events-none">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/94 backdrop-blur-md border border-slate-200 px-3 py-1.5 text-xs shadow-sm pointer-events-auto max-w-full">
@@ -532,10 +767,10 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
               <>
                 <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />
                 <span className="text-slate-800 font-medium truncate">
-                  {distFromVenue !== null && distFromVenue < 0.55
+                  {distFromPark !== null && distFromPark < 0.55
                     ? 'At Wellington Hippodrome & Beach'
-                    : distFromVenue !== null
-                      ? `${formatDistance(distFromVenue)} from venue`
+                    : distFromPark !== null
+                      ? `${formatDistance(distFromPark)} from venue`
                       : 'GPS active'}
                   {geo.accuracy ? ` (±${Math.round(geo.accuracy)}m)` : ''}
                 </span>

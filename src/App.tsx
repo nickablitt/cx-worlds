@@ -53,7 +53,19 @@ export default function App() {
   const tabScrollRef = useRef<Partial<Record<TabId, number>>>({});
   const geo = useGeolocation();
 
-  const getDefaultTabTop = (_tab: TabId): number => 0;
+  const getDefaultTabTop = (tab: TabId): number => {
+    const isDesktop = window.innerWidth >= 640;
+    if ((tab === 'map' && !isDesktop) || isIos) return 0;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return 0;
+    const wrap = bannerWrapRef.current;
+    if (!wrap || wrap.offsetHeight === 0) return 0;
+    const targetVisible = isDesktop
+      ? Math.min(224, Math.round(wrap.offsetWidth * (5.5 / 16)))
+      : Math.round(wrap.offsetWidth * (7 / 16));
+    const wrapTop = wrap.getBoundingClientRect().top + window.scrollY;
+    return Math.max(0, Math.round(wrapTop + wrap.offsetHeight - targetVisible));
+  };
 
   const switchTab = (
     nextTab: TabId,
@@ -247,10 +259,12 @@ export default function App() {
         }`}
       >
         <div className="relative overflow-hidden sm:rounded-3xl border-b sm:border border-[#E4DACA] bg-[#FFFDF8] shadow-[0_12px_36px_-18px_rgba(45,36,24,0.16)]">
-          {/* Full-Bleed Coastal Art Deco Banner */}
+          {/* Full-Bleed Coastal Art Deco Banner (half-speed parallax as page closes the window) */}
           <div
             ref={bannerWrapRef}
-            className="relative w-full bg-[#0E3B52] overflow-hidden aspect-[16/7] sm:aspect-[16/5.5] max-h-56"
+            className={`relative w-full bg-[#0E3B52] overflow-hidden ${
+              isIos ? 'aspect-[16/7] sm:aspect-[16/5.5] max-h-56' : 'aspect-[1376/768]'
+            }`}
           >
             <img
               ref={bannerImgRef}
