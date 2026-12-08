@@ -289,7 +289,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
           }}
           className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
             mode === 'to-event'
-              ? 'bg-[#8B1538] text-white shadow-xs'
+              ? 'bg-[#0C4A6E] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
           }`}
         >
@@ -303,7 +303,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
           }}
           className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
             mode === 'home'
-              ? 'bg-[#8B1538] text-white shadow-xs'
+              ? 'bg-[#0C4A6E] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
           }`}
         >
@@ -316,7 +316,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
       <div className="rounded-xl bg-amber-50 border border-amber-200/90 px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-amber-950">
         <TramFront className="w-4 h-4 text-amber-700 shrink-0" />
         <div>
-          <strong>De Lijn Kusttram (29–31 Jan):</strong> {EVENT_META.subwayHours}. Board at Station
+          <strong>De Lijn Kusttram (29â€“31 Jan):</strong> {EVENT_META.subwayHours}. Board at Station
           Oostende Platform 1 (direction De Panne).
         </div>
       </div>
@@ -355,13 +355,13 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                   }}
                   className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
                     geo.position && !selectedPreset && !customOriginText.trim()
-                      ? 'bg-[#8B1538] text-white border-[#8B1538]'
-                      : 'bg-[#8B1538]/10 text-[#8B1538] border-[#8B1538]/30 hover:bg-[#8B1538]/15'
+                      ? 'bg-[#0C4A6E] text-white border-[#0C4A6E]'
+                      : 'bg-[#0C4A6E]/10 text-[#0C4A6E] border-[#0C4A6E]/30 hover:bg-[#0C4A6E]/15'
                   }`}
                 >
                   <LocateFixed className={`w-3 h-3 ${geo.loading ? 'animate-spin' : ''}`} />
                   <span>
-                    {geo.loading ? 'Locating…' : geo.position ? 'My location' : 'Use my location'}
+                    {geo.loading ? 'Locatingâ€¦' : geo.position ? 'My location' : 'Use my location'}
                   </span>
                 </button>
                 {QUICK_ORIGINS.map((preset) => {
@@ -377,7 +377,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                       }}
                       className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#8B1538] text-white border-[#8B1538]'
+                          ? 'bg-[#0C4A6E] text-white border-[#0C4A6E]'
                           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
@@ -400,8 +400,8 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                       void loadLiveArrival(customOriginText.trim());
                     }
                   }}
-                  placeholder="Or enter a city / address (e.g. Blankenberge, Bruges)…"
-                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#8B1538]/25 focus:border-[#8B1538]"
+                  placeholder="Or enter a city / address (e.g. Blankenberge, Bruges)â€¦"
+                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0C4A6E]/25 focus:border-[#0C4A6E]"
                 />
                 {hasGoogleKey && customOriginText.trim() && (
                   <button
@@ -410,7 +410,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                       void loadLiveArrival(customOriginText.trim());
                     }}
                     disabled={liveArrivalLoading}
-                    className="rounded-xl bg-[#8B1538] hover:bg-[#73112E] text-white px-3 py-2 text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-60"
+                    className="rounded-xl bg-[#0C4A6E] hover:bg-[#083A57] text-white px-3 py-2 text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-60"
                   >
                     Route
                   </button>
@@ -427,11 +427,11 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                 <select
                   value={targetEventId}
                   onChange={(e) => setTargetEventId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#8B1538]/25"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0C4A6E]/25"
                 >
                   {SCHEDULE.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.dayId.toUpperCase()} {s.time} CET — {s.title}
+                      {s.dayId.toUpperCase()} {s.time} CET â€” {s.title}
                     </option>
                   ))}
                 </select>
@@ -444,7 +444,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                 <select
                   value={entranceId}
                   onChange={(e) => setEntranceId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#8B1538]/25"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0C4A6E]/25"
                 >
                   <option value="auto">
                     Auto (Closest: {selectedEntrance.label.split(' (')[0]})
@@ -482,8 +482,8 @@ export function TravelTab({ now, geo }: TravelTabProps) {
             <div ref={routeResultsRef} className="space-y-3">
               {liveArrivalLoading ? (
               <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-center gap-2 text-xs text-slate-600">
-                <Loader2 className="w-4 h-4 animate-spin text-[#8B1538]" />
-                <span>Checking live Belgian public transport timetables…</span>
+                <Loader2 className="w-4 h-4 animate-spin text-[#0C4A6E]" />
+                <span>Checking live Belgian public transport timetablesâ€¦</span>
               </div>
             ) : liveArrivalRoutes && liveArrivalRoutes.length > 0 ? (
               <div className="space-y-2.5">
@@ -532,10 +532,10 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                   </p>
                 )}
                 {arrivalEstimate ? (
-                  <div className="rounded-xl bg-[#8B1538]/[0.05] border border-[#8B1538]/20 p-3.5 space-y-2.5">
+                  <div className="rounded-xl bg-[#0C4A6E]/[0.05] border border-[#0C4A6E]/20 p-3.5 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8B1538]">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#0C4A6E]">
                           Suggested Leave Time ({originLabel})
                         </div>
                         <div className="font-display text-2xl font-medium text-slate-900 tabular-nums mt-0.5 flex items-baseline gap-2">
@@ -550,7 +550,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                           ~{formatDuration(arrivalEstimate.transitMin)}
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          {formatDistance(arrivalEstimate.km)} • +{bufferMin}m gate buffer
+                          {formatDistance(arrivalEstimate.km)} â€¢ +{bufferMin}m gate buffer
                         </div>
                       </div>
                     </div>
@@ -592,7 +592,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 rounded-xl bg-[#8B1538] hover:bg-[#73112E] text-white text-xs font-semibold py-2.5 px-3 transition-colors"
+                  className="flex items-center justify-center gap-1.5 rounded-xl bg-[#0C4A6E] hover:bg-[#083A57] text-white text-xs font-semibold py-2.5 px-3 transition-colors"
                 >
                   <span>Google Maps</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -678,7 +678,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                 <article
                   key={hub.id}
                   className={`rounded-2xl border bg-white p-4 shadow-xs space-y-3 ${
-                    isMajor ? 'border-[#8B1538]/25' : 'border-slate-200'
+                    isMajor ? 'border-[#0C4A6E]/25' : 'border-slate-200'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -687,7 +687,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                         <span
                           className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                             isMajor
-                              ? 'bg-[#8B1538]/10 text-[#8B1538]'
+                              ? 'bg-[#0C4A6E]/10 text-[#0C4A6E]'
                               : 'bg-slate-100 text-slate-600'
                           }`}
                         >
@@ -791,7 +791,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#8B1538] hover:bg-[#73112E] text-white text-xs font-semibold px-3 py-2 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C4A6E] hover:bg-[#083A57] text-white text-xs font-semibold px-3 py-2 transition-colors"
                     >
                       <span>Google Maps</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -848,8 +848,8 @@ function LiveTransitRouteCard({
       rel="noopener noreferrer"
       className={`block rounded-xl border px-3 py-2.5 transition-colors group ${
         recommended
-          ? 'border-[#8B1538]/30 bg-[#8B1538]/[0.04] hover:border-[#8B1538]/55 hover:bg-[#8B1538]/[0.07]'
-          : 'border-slate-200 bg-slate-50/70 hover:border-[#8B1538]/35 hover:bg-slate-50'
+          ? 'border-[#0C4A6E]/30 bg-[#0C4A6E]/[0.04] hover:border-[#0C4A6E]/55 hover:bg-[#0C4A6E]/[0.07]'
+          : 'border-slate-200 bg-slate-50/70 hover:border-[#0C4A6E]/35 hover:bg-slate-50'
       }`}
     >
       <div className="flex items-center justify-between gap-2.5">
@@ -861,14 +861,14 @@ function LiveTransitRouteCard({
               </span>
             )}
             {route.arrivalTimeText && (
-              <span className="text-xs text-slate-500">→ {route.arrivalTimeText}</span>
+              <span className="text-xs text-slate-500">â†’ {route.arrivalTimeText}</span>
             )}
           </div>
           {/* Compact Line Badges */}
           <div className="flex flex-wrap items-center gap-1">
             {route.steps.map((step, i) => (
               <span key={i} className="inline-flex items-center gap-1">
-                {i > 0 && <span className="text-[10px] text-slate-300">›</span>}
+                {i > 0 && <span className="text-[10px] text-slate-300">â€º</span>}
                 {step.mode === 'TRANSIT' ? (
                   <span
                     className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold leading-tight"
@@ -898,7 +898,7 @@ function LiveTransitRouteCard({
             </div>
             <div className="text-[10px] text-slate-500">{route.distanceText}</div>
           </div>
-          <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#8B1538] transition-colors shrink-0" />
+          <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0C4A6E] transition-colors shrink-0" />
         </div>
       </div>
     </a>
@@ -921,7 +921,7 @@ function TransitGuideCard({ option }: { option: TransitOption }) {
     <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-2">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-slate-100 text-[#8B1538] shrink-0">
+          <div className="p-2 rounded-xl bg-slate-100 text-[#0C4A6E] shrink-0">
             <Icon className="w-4 h-4" />
           </div>
           <div>
@@ -941,7 +941,7 @@ function TransitGuideCard({ option }: { option: TransitOption }) {
             href={option.linkUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#8B1538] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C4A6E] hover:underline"
           >
             <span>{option.linkLabel}</span>
             <ExternalLink className="w-3 h-3" />

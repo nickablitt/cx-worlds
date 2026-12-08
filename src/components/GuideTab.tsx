@@ -67,17 +67,17 @@ export function GuideTab() {
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
           <div className="flex items-center gap-2 font-display text-[15px] font-medium tracking-[0.005em] text-slate-900 mb-2">
-            <Ticket className="w-4 h-4 text-[#8B1538]" />
+            <Ticket className="w-4 h-4 text-[#0C4A6E]" />
             Tickets and no re-entry
           </div>
           <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-4">
             <li>Download your digital ticket before travelling so it scans quickly offline.</li>
             <li>
-              <strong>Presale tickets</strong> save up to €19 on Weekend Combi (€51 presale vs €70
-              race day); Friday Team Relay is €6 presale (€8 race day).
+              <strong>Presale tickets</strong> save up to â‚¬19 on Weekend Combi (â‚¬51 presale vs â‚¬70
+              race day); Friday Team Relay is â‚¬6 presale (â‚¬8 race day).
             </li>
             <li>
-              Children aged 0–6 (or 0–12 on Friday) enter free with a zero-cost ticket ordered in
+              Children aged 0â€“6 (or 0â€“12 on Friday) enter free with a zero-cost ticket ordered in
               advance.
             </li>
           </ul>
@@ -85,11 +85,11 @@ export function GuideTab() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
           <div className="flex items-center gap-2 font-display text-[15px] font-medium tracking-[0.005em] text-slate-900 mb-2">
-            <Backpack className="w-4 h-4 text-[#8B1538]" />
+            <Backpack className="w-4 h-4 text-[#0C4A6E]" />
             Bags and security
           </div>
           <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-4">
-            <li>Expect bag searches at all entrances — allow extra time before Elite races.</li>
+            <li>Expect bag searches at all entrances â€” allow extra time before Elite races.</li>
             <li>
               Bars and food stalls across the Fan Zone are <strong>cashless</strong> (Bancontact,
               Visa, Mastercard, Apple/Google Pay).
@@ -116,7 +116,7 @@ export function GuideTab() {
               Medical/allergy food exceptions: email{' '}
               <a
                 href={`mailto:${EVENT_META.contacts.parkTravelEmail}`}
-                className="text-[#8B1538] underline"
+                className="text-[#0C4A6E] underline"
               >
                 {EVENT_META.contacts.parkTravelEmail}
               </a>{' '}
@@ -131,11 +131,11 @@ export function GuideTab() {
             What to wear
           </div>
           <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-4">
-            <li>Late-January North Sea coastal event in Ostend — dress in warm windproof layers.</li>
+            <li>Late-January North Sea coastal event in Ostend â€” dress in warm windproof layers.</li>
             <li>Waterproof jacket, hat, and gloves strongly advised for seafront gusts.</li>
             <li>
               <strong>Sturdy, sand- and mud-friendly footwear</strong> (waterproof boots or wellies)
-              — expect deep beach sand and damp Hippodrome turf.
+              â€” expect deep beach sand and damp Hippodrome turf.
             </li>
           </ul>
         </div>
@@ -152,7 +152,7 @@ export function GuideTab() {
             <div>
               <div className="font-display text-[15px] font-medium tracking-[0.005em] text-slate-900">Prohibited items list</div>
               <div className="text-xs text-slate-500">
-                Check before packing (cameras &gt;30cm, flasks, multi-tools, pets…)
+                Check before packing (cameras &gt;30cm, flasks, multi-tools, petsâ€¦)
               </div>
             </div>
           </div>
@@ -167,7 +167,7 @@ export function GuideTab() {
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-700 mt-2">
               {PROHIBITED_ITEMS.map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <span className="text-red-500 font-bold">×</span>
+                  <span className="text-red-500 font-bold">Ã—</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -182,7 +182,7 @@ export function GuideTab() {
       {/* Food & Drink Vendors */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
         <div className="flex items-center gap-2">
-          <Utensils className="w-4 h-4 text-[#8B1538]" />
+          <Utensils className="w-4 h-4 text-[#0C4A6E]" />
           <h3 className="text-[15px] font-medium tracking-[0.005em] text-slate-900">Food and drink in the Fan Zone</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -236,7 +236,7 @@ export function GuideTab() {
               The seafront Zeedijk &amp; Royal Galleries promenade is paved and flat; check{' '}
               <a
                 href={`mailto:${EVENT_META.contacts.generalEmail}`}
-                className="text-[#8B1538] underline"
+                className="text-[#0C4A6E] underline"
               >
                 {EVENT_META.contacts.generalEmail}
               </a>{' '}
@@ -247,7 +247,7 @@ export function GuideTab() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
           <div className="flex items-center gap-2 font-display text-[15px] font-medium tracking-[0.005em] text-slate-900 mb-2">
-            <Baby className="w-4 h-4 text-[#8B1538]" />
+            <Baby className="w-4 h-4 text-[#0C4A6E]" />
             Families and pets
           </div>
           <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-4">
@@ -274,7 +274,7 @@ export function GuideTab() {
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 hover:border-[#8B1538]/40 hover:bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-800 transition-colors"
+              className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 hover:border-[#0C4A6E]/40 hover:bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-800 transition-colors"
             >
               <span>{link.label}</span>
               <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -284,15 +284,15 @@ export function GuideTab() {
         <div className="flex flex-wrap gap-2 pt-1 text-xs">
           <a
             href={`mailto:${EVENT_META.contacts.generalEmail}`}
-            className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#8B1538]"
+            className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#0C4A6E]"
           >
             <Mail className="w-3.5 h-3.5" />
             General: {EVENT_META.contacts.generalEmail}
           </a>
-          <span className="text-slate-300">•</span>
+          <span className="text-slate-300">â€¢</span>
           <a
             href={`mailto:${EVENT_META.contacts.parkTravelEmail}`}
-            className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#8B1538]"
+            className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#0C4A6E]"
           >
             <Mail className="w-3.5 h-3.5" />
             Park/Travel: {EVENT_META.contacts.parkTravelEmail}
@@ -301,7 +301,7 @@ export function GuideTab() {
       </section>
 
       {/* Feedback */}
-      <section className="rounded-2xl border border-slate-200/90 bg-[#FFFDF8] p-4 shadow-xs space-y-2.5">
+      <section className="rounded-2xl border border-slate-200/90 bg-[#FCFEFF] p-4 shadow-xs space-y-2.5">
         <h3 className="text-[15px] font-medium tracking-[0.005em] text-slate-900">
           Feedback
         </h3>
@@ -309,7 +309,7 @@ export function GuideTab() {
           Spotted an issue, outdated timing, or have feedback on this guide? Email{' '}
           <a
             href="mailto:nickablitt@gmail.com?subject=Ostend%20CX%20Worlds%20Guide%20Feedback"
-            className="font-medium text-[#8B1538] hover:underline whitespace-nowrap"
+            className="font-medium text-[#0C4A6E] hover:underline whitespace-nowrap"
           >
             <Mail className="inline w-3 h-3 mr-1 -mt-0.5" />
             nickablitt@gmail.com
@@ -362,7 +362,7 @@ function VendorCard({
             href={vendor.website}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex items-center gap-0.5 rounded-lg bg-white border ${btnBorder} hover:border-[#8B1538]/40 px-2 py-1 text-[10.5px] font-semibold text-[#8B1538] transition-colors`}
+            className={`inline-flex items-center gap-0.5 rounded-lg bg-white border ${btnBorder} hover:border-[#0C4A6E]/40 px-2 py-1 text-[10.5px] font-semibold text-[#0C4A6E] transition-colors`}
           >
             Site
             <ExternalLink className="w-2.5 h-2.5" />

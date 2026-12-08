@@ -55,7 +55,7 @@ export function StartListTab({
       {/* Provisional Start List Notice & Official Links */}
       <section className="card-surface rounded-3xl p-4 sm:p-5">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-[#8B1538]/10 text-[#8B1538] shrink-0">
+          <div className="p-2.5 rounded-xl bg-[#0C4A6E]/10 text-[#0C4A6E] shrink-0">
             <Info className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0 space-y-1.5">
@@ -75,7 +75,7 @@ export function StartListTab({
                 href={START_LIST_META.womenPdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#8B1538]/10 hover:bg-[#8B1538]/15 px-2.5 py-1.5 text-xs font-semibold text-[#8B1538] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C4A6E]/10 hover:bg-[#0C4A6E]/15 px-2.5 py-1.5 text-xs font-semibold text-[#0C4A6E] transition-colors"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Ostend 2027 Official Site</span>
@@ -85,7 +85,7 @@ export function StartListTab({
                 href={EVENT_META.officialLinks.uci}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-1.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#8B1538] hover:underline transition-colors"
+                className="inline-flex items-center gap-1 px-1.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#0C4A6E] hover:underline transition-colors"
               >
                 <span>UCI Cyclo-cross page</span>
                 <ExternalLink className="w-3 h-3" />
@@ -101,23 +101,23 @@ export function StartListTab({
           onClick={() => setCategory('women-elite')}
           className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
             category === 'women-elite'
-              ? 'bg-[#8B1538] text-white shadow-xs'
+              ? 'bg-[#0C4A6E] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
           }`}
         >
           <Users className="w-4 h-4 shrink-0" />
-          <span>Women&apos;s Elite · Sat 15:10</span>
+          <span>Women&apos;s Elite Â· Sat 15:10</span>
         </button>
         <button
           onClick={() => setCategory('men-elite')}
           className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
             category === 'men-elite'
-              ? 'bg-[#8B1538] text-white shadow-xs'
+              ? 'bg-[#0C4A6E] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
           }`}
         >
           <Users className="w-4 h-4 shrink-0" />
-          <span>Men&apos;s Elite · Sun 15:10</span>
+          <span>Men&apos;s Elite Â· Sun 15:10</span>
         </button>
       </div>
 
@@ -125,7 +125,7 @@ export function StartListTab({
       <div className="space-y-1.5">
         <div className="px-1 text-[11px] font-medium text-slate-500">
           {counts.entries} riders
-          {counts.u23 > 0 ? ` (${counts.u23} Under 23)` : ''} · {counts.nations} nations
+          {counts.u23 > 0 ? ` (${counts.u23} Under 23)` : ''} Â· {counts.nations} nations
         </div>
 
         <div className="space-y-1">
@@ -178,7 +178,7 @@ function RiderCard({
   const subtitle = rider.team
     ? rider.team
     : rider.nationalOutfit
-      ? `${rider.countryName} · National outfit`
+      ? `${rider.countryName} Â· National outfit`
       : rider.countryName;
 
   const hasEditorial =
@@ -214,12 +214,12 @@ function RiderCard({
                 </span>
               )}
               {rider.champion && (
-                <span className="hidden sm:inline-flex items-center rounded-full bg-[#8B1538]/10 px-1.5 py-0.5 text-[9.5px] font-bold text-[#8B1538] shrink-0">
+                <span className="hidden sm:inline-flex items-center rounded-full bg-[#0C4A6E]/10 px-1.5 py-0.5 text-[9.5px] font-bold text-[#0C4A6E] shrink-0">
                   {rider.champion}
                 </span>
               )}
               {rider.tag && !rider.champion && (
-                <span className="hidden sm:inline-flex items-center rounded-full bg-[#8B1538]/10 px-2 py-0.5 text-[10px] font-bold text-[#8B1538] shrink-0">
+                <span className="hidden sm:inline-flex items-center rounded-full bg-[#0C4A6E]/10 px-2 py-0.5 text-[10px] font-bold text-[#0C4A6E] shrink-0">
                   {rider.tag}
                 </span>
               )}
@@ -276,7 +276,7 @@ function RiderCard({
                 World Cup
               </div>
               <div className="text-sm font-semibold text-slate-900 tabular-nums">
-                {rider.wcs !== undefined ? `#${rider.wcs}` : '—'}
+                {rider.wcs !== undefined ? `#${rider.wcs}` : 'â€”'}
               </div>
             </div>
             <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
@@ -305,7 +305,7 @@ function RiderCard({
               </span>
             )}
             {rider.champion && (
-              <span className="inline-flex items-center rounded-full bg-[#8B1538]/10 px-2 py-0.5 text-[10.5px] font-bold text-[#8B1538]">
+              <span className="inline-flex items-center rounded-full bg-[#0C4A6E]/10 px-2 py-0.5 text-[10.5px] font-bold text-[#0C4A6E]">
                 {CHAMPION_LABELS[rider.champion]} ({rider.champion})
               </span>
             )}
@@ -320,12 +320,12 @@ function RiderCard({
               </span>
             )}
             {rider.tag && (!rider.champion || !rider.tag.includes('Champion')) && (
-              <span className="inline-flex items-center rounded-full bg-[#8B1538]/10 px-2 py-0.5 text-[10.5px] font-bold text-[#8B1538]">
+              <span className="inline-flex items-center rounded-full bg-[#0C4A6E]/10 px-2 py-0.5 text-[10.5px] font-bold text-[#0C4A6E]">
                 {rider.tag}
               </span>
             )}
             <span className="text-[11px] text-slate-500">
-              {rider.countryName} · {rider.jersey.label}
+              {rider.countryName} Â· {rider.jersey.label}
             </span>
           </div>
 
@@ -343,8 +343,8 @@ function RiderCard({
                   {rider.recentResults && rider.recentResults.length > 0 && (
                     <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 space-y-2">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                        <Trophy className="w-3.5 h-3.5 text-[#8B1538]" />
-                        Recent 2026–27 results
+                        <Trophy className="w-3.5 h-3.5 text-[#0C4A6E]" />
+                        Recent 2026â€“27 results
                       </div>
                       <ul className="space-y-2">
                         {rider.recentResults.map((res, idx) => (
@@ -356,10 +356,10 @@ function RiderCard({
                               <div className="font-semibold text-slate-800">{res.race}</div>
                               <div className="text-[11px] text-slate-400">
                                 {res.date}
-                                {res.note ? ` · ${res.note}` : ''}
+                                {res.note ? ` Â· ${res.note}` : ''}
                               </div>
                             </div>
-                            <span className="font-semibold text-[#8B1538] shrink-0 tabular-nums">
+                            <span className="font-semibold text-[#0C4A6E] shrink-0 tabular-nums">
                               {res.position}
                             </span>
                           </li>
@@ -371,7 +371,7 @@ function RiderCard({
                   {rider.careerHighlights && rider.careerHighlights.length > 0 && (
                     <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 space-y-2">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                        <Award className="w-3.5 h-3.5 text-[#8B1538]" />
+                        <Award className="w-3.5 h-3.5 text-[#0C4A6E]" />
                         Career highlights
                       </div>
                       <ul className="space-y-1.5 text-xs text-slate-600 list-disc pl-4 leading-relaxed">

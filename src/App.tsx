@@ -256,7 +256,7 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F1E6] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#EFF5F9] text-slate-900">
       {/* Subtle 2.5px UCI Rainbow Top Hairline */}
       <div className="h-[3px] w-full uci-stripe sticky top-0 z-50" />
 
@@ -266,11 +266,11 @@ export default function App() {
           activeTab === 'map' ? 'hidden sm:block' : ''
         }`}
       >
-        <div className="relative overflow-hidden sm:rounded-3xl border-b sm:border border-[#E4DACA] bg-[#FFFDF8] shadow-[0_12px_36px_-18px_rgba(45,36,24,0.16)]">
+        <div className="relative overflow-hidden sm:rounded-3xl border-b sm:border border-[#CFE0EC] bg-[#FCFEFF] shadow-[0_12px_36px_-18px_rgba(45,36,24,0.16)]">
           {/* Full-Bleed Crisp Art Deco Banner (half-speed parallax as page closes the window) */}
           <div
             ref={bannerWrapRef}
-            className={`relative w-full bg-[#144E5E] overflow-hidden ${
+            className={`relative w-full bg-[#0C4A6E] overflow-hidden ${
               isIos ? 'aspect-[16/7] sm:aspect-[16/5.5] max-h-56' : 'aspect-[1376/768]'
             }`}
           >
@@ -285,13 +285,13 @@ export default function App() {
           </div>
 
           {/* Crisp Title & Status Band Below Artwork */}
-          <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FFFDF8] flex flex-wrap items-start justify-between gap-3 border-t-2 border-[#C95D3A]/40">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FCFEFF] flex flex-wrap items-start justify-between gap-3 border-t-2 border-[#D97706]/40">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-display">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8B1538]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0C4A6E]">
                   UCI World Championships
                 </span>
-                <span className="text-slate-300 text-[11px]">·</span>
+                <span className="text-slate-300 text-[11px]">Â·</span>
                 <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">
                   Unofficial App
                 </span>
@@ -307,10 +307,10 @@ export default function App() {
               </h1>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] sm:text-[13px] font-medium text-slate-500 leading-tight mt-2">
                 <span className="inline-flex items-center gap-1 text-slate-600">
-                  <MapPin className="w-3 h-3 text-[#C95D3A]" />
+                  <MapPin className="w-3 h-3 text-[#D97706]" />
                   Wellington Hippodrome &amp; Beach, Ostend
                 </span>
-                <span className="text-slate-300 hidden sm:inline">•</span>
+                <span className="text-slate-300 hidden sm:inline">â€¢</span>
                 <span>{EVENT_META.dateDisplay}</span>
               </div>
             </div>
@@ -318,7 +318,7 @@ export default function App() {
             {(installPrompt || isIosBrowser) && (
               <button
                 onClick={() => void handleInstallClick()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#8B1538] hover:bg-[#73112E] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0C4A6E] hover:bg-[#083A57] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
                 Install App
@@ -327,8 +327,8 @@ export default function App() {
           </div>
 
           {/* Desktop / Tablet Integrated Pill Tab Bar */}
-          <div className="hidden sm:block px-4 py-2.5 bg-[#FFFDF8] border-t border-[#ECE4D6]">
-            <div className="grid grid-cols-5 gap-1 bg-[#EFE8D8]/85 p-1 rounded-2xl">
+          <div className="hidden sm:block px-4 py-2.5 bg-[#FCFEFF] border-t border-[#DCE9F2]">
+            <div className="grid grid-cols-5 gap-1 bg-[#E1EDF5]/85 p-1 rounded-2xl">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -338,7 +338,7 @@ export default function App() {
                     onClick={() => switchTab(tab.id)}
                     className={`inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       active
-                        ? 'bg-white text-[#8B1538] shadow-xs ring-1 ring-slate-200/70'
+                        ? 'bg-white text-[#0C4A6E] shadow-xs ring-1 ring-slate-200/70'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -397,7 +397,7 @@ export default function App() {
         aria-label="Primary"
         className="sm:hidden fixed bottom-0 inset-x-0 z-50 px-2.5 pb-safe pointer-events-none"
       >
-        <div className="pointer-events-auto max-w-md mx-auto grid grid-cols-5 gap-0.5 p-1.5 rounded-2xl bg-[#FFFDF8]/95 backdrop-blur-xl border border-[#E4DACA] shadow-[0_12px_32px_-6px_rgba(45,36,24,0.18)]">
+        <div className="pointer-events-auto max-w-md mx-auto grid grid-cols-5 gap-0.5 p-1.5 rounded-2xl bg-[#FCFEFF]/95 backdrop-blur-xl border border-[#CFE0EC] shadow-[0_12px_32px_-6px_rgba(45,36,24,0.18)]">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -407,7 +407,7 @@ export default function App() {
                 onClick={() => switchTab(tab.id)}
                 className={`flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#8B1538]/10 text-[#8B1538]'
+                    ? 'bg-[#0C4A6E]/10 text-[#0C4A6E]'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -427,7 +427,7 @@ export default function App() {
           onClick={() => setShowIosInstallHelp(false)}
         >
           <div
-            className="w-full max-w-sm rounded-3xl bg-[#FFFDF8] border border-[#E4DACA] p-5 shadow-2xl space-y-3.5"
+            className="w-full max-w-sm rounded-3xl bg-[#FCFEFF] border border-[#CFE0EC] p-5 shadow-2xl space-y-3.5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -451,20 +451,20 @@ export default function App() {
 
             <ol className="space-y-2.5 text-xs text-slate-700">
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-[#8B1538]/10 text-[#8B1538] font-semibold flex items-center justify-center shrink-0 text-[11px]">
+                <span className="w-5 h-5 rounded-full bg-[#0C4A6E]/10 text-[#0C4A6E] font-semibold flex items-center justify-center shrink-0 text-[11px]">
                   1
                 </span>
                 <span>
                   Tap the{' '}
                   <span className="font-semibold text-slate-900 whitespace-nowrap">
-                    <Share className="inline w-3.5 h-3.5 text-[#8B1538] mr-1 -mt-0.5" />
+                    <Share className="inline w-3.5 h-3.5 text-[#0C4A6E] mr-1 -mt-0.5" />
                     Share
                   </span>{' '}
                   button in {isIosChrome ? 'the top address bar' : 'the browser toolbar'}.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-[#8B1538]/10 text-[#8B1538] font-semibold flex items-center justify-center shrink-0 text-[11px]">
+                <span className="w-5 h-5 rounded-full bg-[#0C4A6E]/10 text-[#0C4A6E] font-semibold flex items-center justify-center shrink-0 text-[11px]">
                   2
                 </span>
                 <span>
@@ -478,7 +478,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowIosInstallHelp(false)}
-              className="w-full rounded-xl bg-[#8B1538] hover:bg-[#73112E] text-white text-xs font-semibold py-2.5 transition-colors cursor-pointer"
+              className="w-full rounded-xl bg-[#0C4A6E] hover:bg-[#083A57] text-white text-xs font-semibold py-2.5 transition-colors cursor-pointer"
             >
               Got it
             </button>

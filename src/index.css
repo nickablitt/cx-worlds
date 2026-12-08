@@ -6,18 +6,18 @@
 }
 
 @theme {
-  /* Warm archival paper / stone neutral ramp to harmonise with #F6F1E6 Soft Paper */
-  --color-slate-50: #f4efe3;
-  --color-slate-100: #ece5d5;
-  --color-slate-200: #dfd5c2;
-  --color-slate-300: #cbc0aa;
-  --color-slate-400: #9b8f7a;
-  --color-slate-500: #726756;
-  --color-slate-600: #564d40;
-  --color-slate-700: #3f382e;
-  --color-slate-800: #2b2620;
-  --color-slate-900: #211d18;
-  --color-slate-950: #14110d;
+  /* Crisp North Sea coastal slate neutral ramp to harmonise with #EFF5F9 Ostend Harbour */
+  --color-slate-50: #f2f7fa;
+  --color-slate-100: #e4eef4;
+  --color-slate-200: #cfe0ec;
+  --color-slate-300: #b2cadb;
+  --color-slate-400: #7f9bb0;
+  --color-slate-500: #556f82;
+  --color-slate-600: #3f5566;
+  --color-slate-700: #2d404f;
+  --color-slate-800: #1e2d38;
+  --color-slate-900: #132029;
+  --color-slate-950: #0a141c;
 }
 
 @layer base {
@@ -32,8 +32,8 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    background-color: #f6f1e6;
-    color: #211d18;
+    background-color: #eff5f9;
+    color: #132029;
     font-family: 'Source Sans 3', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
@@ -48,11 +48,11 @@
 
 /* Subtle modern card elevation */
 .card-surface {
-  background: #fffdf8;
-  border: 1px solid rgba(228, 218, 202, 0.92);
+  background: #fcfeff;
+  border: 1px solid rgba(207, 224, 236, 0.95);
   box-shadow:
-    0 1px 2px rgba(45, 36, 24, 0.04),
-    0 8px 24px -14px rgba(45, 36, 24, 0.1);
+    0 1px 2px rgba(12, 74, 110, 0.04),
+    0 8px 24px -14px rgba(12, 74, 110, 0.12);
 }
 
 /* UCI Rainbow hairline */

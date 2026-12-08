@@ -59,7 +59,7 @@ function loadSavedBounds(): CourseOverlayBounds {
 
 const POI_COLORS: Record<MapPOI['category'], string> = {
   entrance: '#2563EB',
-  course: '#8B1538',
+  course: '#0C4A6E',
   facility: '#0F766E',
   transit: '#D97706',
 };
@@ -573,7 +573,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
               onClick={() => handleModeChange(opt.id)}
               className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
                 layerMode === opt.id
-                  ? 'bg-[#8B1538] text-white shadow-xs'
+                  ? 'bg-[#0C4A6E] text-white shadow-xs'
                   : 'text-slate-700 hover:text-slate-950'
               }`}
             >
@@ -602,7 +602,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-slate-700 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#8B1538]" />
+                <Layers className="w-3.5 h-3.5 text-[#0C4A6E]" />
                 Course Overlay
               </span>
               <span className="font-bold text-slate-500 tabular-nums">
@@ -622,7 +622,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
                 else if (val >= 0.85) setLayerMode('course');
                 else setLayerMode('blend');
               }}
-              className="w-full accent-[#8B1538] h-1.5 bg-slate-200 rounded-lg cursor-pointer"
+              className="w-full accent-[#0C4A6E] h-1.5 bg-slate-200 rounded-lg cursor-pointer"
               aria-label="Course map overlay opacity"
             />
           </div>
@@ -685,7 +685,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
               className="w-full flex items-center justify-between text-xs font-semibold text-slate-700 cursor-pointer"
             >
               <span>Fine-Tune Overlay Alignment</span>
-              <span className="text-[11px] text-[#8B1538]">{showAlign ? 'Hide' : 'Adjust'}</span>
+              <span className="text-[11px] text-[#0C4A6E]">{showAlign ? 'Hide' : 'Adjust'}</span>
             </button>
             {showAlign && (
               <div className="flex flex-wrap items-center gap-1.5 text-xs pt-1">
@@ -693,25 +693,25 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
                   onClick={() => nudgeBounds(0.00006, 0)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
-                  ↑ N
+                  â†‘ N
                 </button>
                 <button
                   onClick={() => nudgeBounds(-0.00006, 0)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
-                  ↓ S
+                  â†“ S
                 </button>
                 <button
                   onClick={() => nudgeBounds(0, -0.0001)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
-                  ← W
+                  â† W
                 </button>
                 <button
                   onClick={() => nudgeBounds(0, 0.0001)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
-                  → E
+                  â†’ E
                 </button>
                 <button
                   onClick={() => scaleBounds(1.015)}
@@ -723,7 +723,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
                   onClick={() => scaleBounds(0.985)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
-                  −
+                  âˆ’
                 </button>
                 <button
                   onClick={() => setBounds(DEFAULT_COURSE_BOUNDS)}
@@ -746,7 +746,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
           title="Center on course"
           className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 border border-slate-200 shadow-md transition-colors cursor-pointer"
         >
-          <Crosshair className="w-4 h-4 text-[#8B1538]" />
+          <Crosshair className="w-4 h-4 text-[#0C4A6E]" />
         </button>
         <button
           onClick={handleLocateClick}
@@ -777,7 +777,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
                     : distFromPark !== null
                       ? `${formatDistance(distFromPark)} from venue`
                       : 'GPS active'}
-                  {geo.accuracy ? ` (±${Math.round(geo.accuracy)}m)` : ''}
+                  {geo.accuracy ? ` (Â±${Math.round(geo.accuracy)}m)` : ''}
                 </span>
               </>
             )}

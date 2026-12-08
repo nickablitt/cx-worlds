@@ -24,8 +24,8 @@ export default defineConfig({
         short_name: 'CX Worlds',
         description:
           'Unofficial spectator guide for the 2027 UCI Cyclo-cross World Championships at Wellington Hippodrome & Beach, Ostend: live schedule, start list, GPS course map overlay, and public transport travel planner.',
-        theme_color: '#144E5E',
-        background_color: '#F6F1E6',
+        theme_color: '#0C4A6E',
+        background_color: '#EFF5F9',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: './',
