@@ -693,25 +693,25 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
                   onClick={() => nudgeBounds(0.00006, 0)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
-                  â†‘ N
+                  ↑ N
                 </button>
                 <button
                   onClick={() => nudgeBounds(-0.00006, 0)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
-                  â†“ S
+                  ↓ S
                 </button>
                 <button
                   onClick={() => nudgeBounds(0, -0.0001)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
-                  â† W
+                  ← W
                 </button>
                 <button
                   onClick={() => nudgeBounds(0, 0.0001)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
-                  â†’ E
+                  → E
                 </button>
                 <button
                   onClick={() => scaleBounds(1.015)}
@@ -723,7 +723,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
                   onClick={() => scaleBounds(0.985)}
                   className="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"
                 >
-                  âˆ’
+                  −
                 </button>
                 <button
                   onClick={() => setBounds(DEFAULT_COURSE_BOUNDS)}
@@ -777,7 +777,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
                     : distFromPark !== null
                       ? `${formatDistance(distFromPark)} from venue`
                       : 'GPS active'}
-                  {geo.accuracy ? ` (Â±${Math.round(geo.accuracy)}m)` : ''}
+                  {geo.accuracy ? ` (±${Math.round(geo.accuracy)}m)` : ''}
                 </span>
               </>
             )}

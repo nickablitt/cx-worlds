@@ -316,7 +316,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
       <div className="rounded-xl bg-amber-50 border border-amber-200/90 px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-amber-950">
         <TramFront className="w-4 h-4 text-amber-700 shrink-0" />
         <div>
-          <strong>De Lijn Kusttram (29â€“31 Jan):</strong> {EVENT_META.subwayHours}. Board at Station
+          <strong>De Lijn Kusttram (29–31 Jan):</strong> {EVENT_META.subwayHours}. Board at Station
           Oostende Platform 1 (direction De Panne).
         </div>
       </div>
@@ -361,7 +361,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                 >
                   <LocateFixed className={`w-3 h-3 ${geo.loading ? 'animate-spin' : ''}`} />
                   <span>
-                    {geo.loading ? 'Locatingâ€¦' : geo.position ? 'My location' : 'Use my location'}
+                    {geo.loading ? 'Locating…' : geo.position ? 'My location' : 'Use my location'}
                   </span>
                 </button>
                 {QUICK_ORIGINS.map((preset) => {
@@ -400,7 +400,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                       void loadLiveArrival(customOriginText.trim());
                     }
                   }}
-                  placeholder="Or enter a city / address (e.g. Blankenberge, Bruges)â€¦"
+                  placeholder="Or enter a city / address (e.g. Blankenberge, Bruges)…"
                   className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0C4A6E]/25 focus:border-[#0C4A6E]"
                 />
                 {hasGoogleKey && customOriginText.trim() && (
@@ -431,7 +431,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                 >
                   {SCHEDULE.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.dayId.toUpperCase()} {s.time} CET â€” {s.title}
+                      {s.dayId.toUpperCase()} {s.time} CET — {s.title}
                     </option>
                   ))}
                 </select>
@@ -483,7 +483,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
               {liveArrivalLoading ? (
               <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-center gap-2 text-xs text-slate-600">
                 <Loader2 className="w-4 h-4 animate-spin text-[#0C4A6E]" />
-                <span>Checking live Belgian public transport timetablesâ€¦</span>
+                <span>Checking live Belgian public transport timetables…</span>
               </div>
             ) : liveArrivalRoutes && liveArrivalRoutes.length > 0 ? (
               <div className="space-y-2.5">
@@ -550,7 +550,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                           ~{formatDuration(arrivalEstimate.transitMin)}
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          {formatDistance(arrivalEstimate.km)} â€¢ +{bufferMin}m gate buffer
+                          {formatDistance(arrivalEstimate.km)} • +{bufferMin}m gate buffer
                         </div>
                       </div>
                     </div>
@@ -861,14 +861,14 @@ function LiveTransitRouteCard({
               </span>
             )}
             {route.arrivalTimeText && (
-              <span className="text-xs text-slate-500">â†’ {route.arrivalTimeText}</span>
+              <span className="text-xs text-slate-500">→ {route.arrivalTimeText}</span>
             )}
           </div>
           {/* Compact Line Badges */}
           <div className="flex flex-wrap items-center gap-1">
             {route.steps.map((step, i) => (
               <span key={i} className="inline-flex items-center gap-1">
-                {i > 0 && <span className="text-[10px] text-slate-300">â€º</span>}
+                {i > 0 && <span className="text-[10px] text-slate-300">›</span>}
                 {step.mode === 'TRANSIT' ? (
                   <span
                     className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold leading-tight"

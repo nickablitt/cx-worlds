@@ -73,11 +73,11 @@ export function GuideTab() {
           <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-4">
             <li>Download your digital ticket before travelling so it scans quickly offline.</li>
             <li>
-              <strong>Presale tickets</strong> save up to â‚¬19 on Weekend Combi (â‚¬51 presale vs â‚¬70
-              race day); Friday Team Relay is â‚¬6 presale (â‚¬8 race day).
+              <strong>Presale tickets</strong> save up to €19 on Weekend Combi (€51 presale vs €70
+              race day); Friday Team Relay is €6 presale (€8 race day).
             </li>
             <li>
-              Children aged 0â€“6 (or 0â€“12 on Friday) enter free with a zero-cost ticket ordered in
+              Children aged 0–6 (or 0–12 on Friday) enter free with a zero-cost ticket ordered in
               advance.
             </li>
           </ul>
@@ -89,7 +89,7 @@ export function GuideTab() {
             Bags and security
           </div>
           <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-4">
-            <li>Expect bag searches at all entrances â€” allow extra time before Elite races.</li>
+            <li>Expect bag searches at all entrances — allow extra time before Elite races.</li>
             <li>
               Bars and food stalls across the Fan Zone are <strong>cashless</strong> (Bancontact,
               Visa, Mastercard, Apple/Google Pay).
@@ -131,11 +131,11 @@ export function GuideTab() {
             What to wear
           </div>
           <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-4">
-            <li>Late-January North Sea coastal event in Ostend â€” dress in warm windproof layers.</li>
+            <li>Late-January North Sea coastal event in Ostend — dress in warm windproof layers.</li>
             <li>Waterproof jacket, hat, and gloves strongly advised for seafront gusts.</li>
             <li>
               <strong>Sturdy, sand- and mud-friendly footwear</strong> (waterproof boots or wellies)
-              â€” expect deep beach sand and damp Hippodrome turf.
+              — expect deep beach sand and damp Hippodrome turf.
             </li>
           </ul>
         </div>
@@ -152,7 +152,7 @@ export function GuideTab() {
             <div>
               <div className="font-display text-[15px] font-medium tracking-[0.005em] text-slate-900">Prohibited items list</div>
               <div className="text-xs text-slate-500">
-                Check before packing (cameras &gt;30cm, flasks, multi-tools, petsâ€¦)
+                Check before packing (cameras &gt;30cm, flasks, multi-tools, pets…)
               </div>
             </div>
           </div>
@@ -167,7 +167,7 @@ export function GuideTab() {
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-700 mt-2">
               {PROHIBITED_ITEMS.map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <span className="text-red-500 font-bold">Ã—</span>
+                  <span className="text-red-500 font-bold">×</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -289,7 +289,7 @@ export function GuideTab() {
             <Mail className="w-3.5 h-3.5" />
             General: {EVENT_META.contacts.generalEmail}
           </a>
-          <span className="text-slate-300">â€¢</span>
+          <span className="text-slate-300">•</span>
           <a
             href={`mailto:${EVENT_META.contacts.parkTravelEmail}`}
             className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#0C4A6E]"

@@ -106,7 +106,7 @@ export function StartListTab({
           }`}
         >
           <Users className="w-4 h-4 shrink-0" />
-          <span>Women&apos;s Elite Â· Sat 15:10</span>
+          <span>Women&apos;s Elite · Sat 15:10</span>
         </button>
         <button
           onClick={() => setCategory('men-elite')}
@@ -117,7 +117,7 @@ export function StartListTab({
           }`}
         >
           <Users className="w-4 h-4 shrink-0" />
-          <span>Men&apos;s Elite Â· Sun 15:10</span>
+          <span>Men&apos;s Elite · Sun 15:10</span>
         </button>
       </div>
 
@@ -125,7 +125,7 @@ export function StartListTab({
       <div className="space-y-1.5">
         <div className="px-1 text-[11px] font-medium text-slate-500">
           {counts.entries} riders
-          {counts.u23 > 0 ? ` (${counts.u23} Under 23)` : ''} Â· {counts.nations} nations
+          {counts.u23 > 0 ? ` (${counts.u23} Under 23)` : ''} · {counts.nations} nations
         </div>
 
         <div className="space-y-1">
@@ -178,7 +178,7 @@ function RiderCard({
   const subtitle = rider.team
     ? rider.team
     : rider.nationalOutfit
-      ? `${rider.countryName} Â· National outfit`
+      ? `${rider.countryName} · National outfit`
       : rider.countryName;
 
   const hasEditorial =
@@ -276,7 +276,7 @@ function RiderCard({
                 World Cup
               </div>
               <div className="text-sm font-semibold text-slate-900 tabular-nums">
-                {rider.wcs !== undefined ? `#${rider.wcs}` : 'â€”'}
+                {rider.wcs !== undefined ? `#${rider.wcs}` : '—'}
               </div>
             </div>
             <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
@@ -325,7 +325,7 @@ function RiderCard({
               </span>
             )}
             <span className="text-[11px] text-slate-500">
-              {rider.countryName} Â· {rider.jersey.label}
+              {rider.countryName} · {rider.jersey.label}
             </span>
           </div>
 
@@ -344,7 +344,7 @@ function RiderCard({
                     <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 space-y-2">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
                         <Trophy className="w-3.5 h-3.5 text-[#0C4A6E]" />
-                        Recent 2026â€“27 results
+                        Recent 2026–27 results
                       </div>
                       <ul className="space-y-2">
                         {rider.recentResults.map((res, idx) => (
@@ -356,7 +356,7 @@ function RiderCard({
                               <div className="font-semibold text-slate-800">{res.race}</div>
                               <div className="text-[11px] text-slate-400">
                                 {res.date}
-                                {res.note ? ` Â· ${res.note}` : ''}
+                                {res.note ? ` · ${res.note}` : ''}
                               </div>
                             </div>
                             <span className="font-semibold text-[#0C4A6E] shrink-0 tabular-nums">

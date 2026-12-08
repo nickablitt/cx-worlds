@@ -68,7 +68,7 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
             )}
             {next && !isAfterEvent && (
               <>
-                <span className="text-slate-300">Â·</span>
+                <span className="text-slate-300">·</span>
                 <span className="font-medium text-slate-500">
                   <span className="hidden sm:inline">Next at </span>
                   {next.time} CET
@@ -182,10 +182,10 @@ export function ScheduleTab({ now, onNavigateTab, onOpenStartList }: ScheduleTab
               </span>
             </div>
             <p className="leading-relaxed">
-              <strong className="text-slate-800">Presale tickets</strong> save on Weekend Combi Â·
+              <strong className="text-slate-800">Presale tickets</strong> save on Weekend Combi ·
               Take the <strong className="text-slate-800">De Lijn Kusttram</strong> to Koninginnelaan
-              or Renbaan Â· Pack <strong className="text-slate-800">windproof layers &amp; boots</strong>{' '}
-              for the North Sea beach Â· Download your digital ticket before arriving.
+              or Renbaan · Pack <strong className="text-slate-800">windproof layers &amp; boots</strong>{' '}
+              for the North Sea beach · Download your digital ticket before arriving.
             </p>
           </div>
         </div>

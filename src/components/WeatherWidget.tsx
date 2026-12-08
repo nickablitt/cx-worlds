@@ -38,12 +38,12 @@ export function WeatherWidget({ compact = false }: WeatherWidgetProps) {
 
   const summary = describeWmoCode(data.weatherCode);
   const mudTip = data.isSeasonalEstimate
-    ? 'Late January on the Belgian North Sea coast averages 2Â°â€“6Â°C with brisk coastal winds. Live 16-day forecast activates mid-January.'
+    ? 'Late January on the Belgian North Sea coast averages 2°–6°C with brisk coastal winds. Live 16-day forecast activates mid-January.'
     : data.precipProbMax >= 50 || data.precipSumMm >= 2
-      ? 'Wet and windy coastal forecast â€” waterproof boots/wellies and a shell jacket strongly advised.'
+      ? 'Wet and windy coastal forecast — waterproof boots/wellies and a shell jacket strongly advised.'
       : data.tempMaxC <= 6
-        ? 'Cold Belgian North Sea winter day â€” pack thermal layers, hat, and gloves.'
-        : 'Chilly January coastal conditions â€” bring warm layers and sturdy footwear for deep beach sand and damp turf.';
+        ? 'Cold Belgian North Sea winter day — pack thermal layers, hat, and gloves.'
+        : 'Chilly January coastal conditions — bring warm layers and sturdy footwear for deep beach sand and damp turf.';
 
   return (
     <section className="card-surface rounded-2xl overflow-hidden">
@@ -62,7 +62,7 @@ export function WeatherWidget({ compact = false }: WeatherWidgetProps) {
               Race Day Forecast
             </div>
             <div className="font-display text-sm sm:text-[15px] font-medium text-slate-900 leading-snug truncate">
-              {summary.label} Â· {data.tempMinC}Â°â€“{data.tempMaxC}Â°C
+              {summary.label} · {data.tempMinC}°–{data.tempMaxC}°C
             </div>
           </div>
         </div>
@@ -103,7 +103,7 @@ export function WeatherWidget({ compact = false }: WeatherWidgetProps) {
                       <WeatherIcon kind={slotDesc.kind} className="w-4 h-4" />
                     </div>
                     <div className="text-xs font-semibold text-slate-900 tabular-nums">
-                      {slot.tempC}Â°C
+                      {slot.tempC}°C
                     </div>
                     <div className="text-[10px] text-sky-700 font-medium tabular-nums">
                       {slot.precipProb}%

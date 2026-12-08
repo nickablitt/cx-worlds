@@ -291,7 +291,7 @@ export default function App() {
                 <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0C4A6E]">
                   UCI World Championships
                 </span>
-                <span className="text-slate-300 text-[11px]">Â·</span>
+                <span className="text-slate-300 text-[11px]">·</span>
                 <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">
                   Unofficial App
                 </span>
@@ -310,7 +310,7 @@ export default function App() {
                   <MapPin className="w-3 h-3 text-[#D97706]" />
                   Wellington Hippodrome &amp; Beach, Ostend
                 </span>
-                <span className="text-slate-300 hidden sm:inline">â€¢</span>
+                <span className="text-slate-300 hidden sm:inline">•</span>
                 <span>{EVENT_META.dateDisplay}</span>
               </div>
             </div>
