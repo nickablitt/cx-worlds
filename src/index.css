@@ -2,7 +2,7 @@
 @import "leaflet/dist/leaflet.css";
 
 .font-ostend {
-  font-family: 'Cinzel', 'Jost', Georgia, serif;
+  font-family: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
 }
 
 @theme {
@@ -22,8 +22,7 @@
 
 @layer base {
   html {
-    /* Source Sans 3 has a slightly smaller x-height than Inter; 17px base keeps body & UI labels crisp */
-    font-size: 17px;
+    font-size: 16px;
   }
 
   html,
@@ -34,7 +33,7 @@
     padding: 0;
     background-color: #eff5f9;
     color: #132029;
-    font-family: 'Source Sans 3', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Barlow', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -42,7 +41,7 @@
   h2,
   h3,
   .font-display {
-    font-family: 'Jost', 'Source Sans 3', system-ui, -apple-system, sans-serif;
+    font-family: 'Barlow', system-ui, -apple-system, sans-serif;
   }
 }
 
