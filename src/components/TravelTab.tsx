@@ -93,6 +93,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
   const [targetEventId, setTargetEventId] = useState<string>('sat-doors');
   const [bufferMin, setBufferMin] = useState<number>(15);
   const [entranceId, setEntranceId] = useState<string>('auto');
+  const [useGpsOrigin, setUseGpsOrigin] = useState(false);
   const [selectedPreset, setSelectedPreset] = useState<{
     label: string;
     coords: LatLng;
@@ -112,38 +113,6 @@ export function TravelTab({ now, geo }: TravelTabProps) {
   const [liveHomeLoading, setLiveHomeLoading] = useState<Record<string, boolean>>({});
   const [liveHomeError, setLiveHomeError] = useState<Record<string, string | null>>({});
 
-  // Auto-select closest entrance from live transit arrival stop, quick hub, or GPS proximity
-  const autoEntranceId = useMemo(() => {
-    const firstRoute = liveArrivalRoutes?.[0];
-    if (firstRoute) {
-      const transitSteps = firstRoute.steps.filter((s) => s.mode === 'TRANSIT');
-      const lastStop = transitSteps[transitSteps.length - 1]?.arrivalStop;
-      const inferred = inferEntranceFromStopName(lastStop);
-      if (inferred) return inferred;
-    }
-    if (!geo.position && selectedPreset) {
-      return selectedPreset.bestEntranceId;
-    }
-    if (geo.position) {
-      let best = ENTRANCE_DESTINATIONS[0];
-      let bestDist = Infinity;
-      for (const ent of ENTRANCE_DESTINATIONS) {
-        const d = distanceKm(geo.position, { lat: ent.lat, lng: ent.lng });
-        if (d < bestDist) {
-          bestDist = d;
-          best = ent;
-        }
-      }
-      return best.id;
-    }
-    return 'astridlaan';
-  }, [liveArrivalRoutes, geo.position, selectedPreset]);
-
-  const resolvedEntranceId = entranceId === 'auto' ? autoEntranceId : entranceId;
-  const selectedEntrance =
-    ENTRANCE_DESTINATIONS.find((e) => e.id === resolvedEntranceId) ?? ENTRANCE_DESTINATIONS[0];
-  const targetEvent = SCHEDULE.find((s) => s.id === targetEventId) ?? SCHEDULE[0];
-
   // Keep a stable GPS origin so minor GPS drift doesn't trigger repeated route fetches
   const [stableGpsOrigin, setStableGpsOrigin] = useState<LatLng | null>(null);
   useEffect(() => {
@@ -157,6 +126,40 @@ export function TravelTab({ now, geo }: TravelTabProps) {
     });
   }, [geo.position]);
 
+  const effectiveGpsOrigin = useGpsOrigin ? stableGpsOrigin : null;
+
+  // Auto-select closest entrance from live transit arrival stop, quick hub, or GPS proximity
+  const autoEntranceId = useMemo(() => {
+    const firstRoute = liveArrivalRoutes?.[0];
+    if (firstRoute) {
+      const transitSteps = firstRoute.steps.filter((s) => s.mode === 'TRANSIT');
+      const lastStop = transitSteps[transitSteps.length - 1]?.arrivalStop;
+      const inferred = inferEntranceFromStopName(lastStop);
+      if (inferred) return inferred;
+    }
+    if (!effectiveGpsOrigin && selectedPreset) {
+      return selectedPreset.bestEntranceId;
+    }
+    if (effectiveGpsOrigin) {
+      let best = ENTRANCE_DESTINATIONS[0];
+      let bestDist = Infinity;
+      for (const ent of ENTRANCE_DESTINATIONS) {
+        const d = distanceKm(effectiveGpsOrigin, { lat: ent.lat, lng: ent.lng });
+        if (d < bestDist) {
+          bestDist = d;
+          best = ent;
+        }
+      }
+      return best.id;
+    }
+    return 'astridlaan';
+  }, [liveArrivalRoutes, effectiveGpsOrigin, selectedPreset]);
+
+  const resolvedEntranceId = entranceId === 'auto' ? autoEntranceId : entranceId;
+  const selectedEntrance =
+    ENTRANCE_DESTINATIONS.find((e) => e.id === resolvedEntranceId) ?? ENTRANCE_DESTINATIONS[0];
+  const targetEvent = SCHEDULE.find((s) => s.id === targetEventId) ?? SCHEDULE[0];
+
   // In Auto mode, route to a fixed Kelvingrove Park anchor so inferring the best gate
   // from the returned transit stop never triggers a re-route oscillation loop.
   const routingDestination = useMemo(() => {
@@ -168,15 +171,15 @@ export function TravelTab({ now, geo }: TravelTabProps) {
     return { lat: manual.lat, lng: manual.lng };
   }, [entranceId]);
 
-  const activeOriginCoords: LatLng | null = stableGpsOrigin ?? selectedPreset?.coords ?? null;
-  const originLabel = stableGpsOrigin
+  const activeOriginCoords: LatLng | null = effectiveGpsOrigin ?? selectedPreset?.coords ?? null;
+  const originLabel = effectiveGpsOrigin
     ? 'Your Current GPS Location'
     : selectedPreset
       ? selectedPreset.label
       : customOriginText.trim() || null;
 
-  const gmapsOrigin = stableGpsOrigin
-    ? stableGpsOrigin
+  const gmapsOrigin = effectiveGpsOrigin
+    ? effectiveGpsOrigin
     : selectedPreset
       ? selectedPreset.coords
       : customOriginText.trim() || undefined;
@@ -220,15 +223,15 @@ export function TravelTab({ now, geo }: TravelTabProps) {
   // Auto-fetch live Google Transit when stable GPS or a quick preset is active
   useEffect(() => {
     if (!hasGoogleKey || mode !== 'to-event') return;
-    if (stableGpsOrigin) {
-      void loadLiveArrival(stableGpsOrigin);
+    if (effectiveGpsOrigin) {
+      void loadLiveArrival(effectiveGpsOrigin);
     } else if (selectedPreset) {
       void loadLiveArrival(selectedPreset.coords);
     } else {
       setLiveArrivalRoutes(null);
       setLiveArrivalError(null);
     }
-  }, [hasGoogleKey, mode, stableGpsOrigin, selectedPreset, loadLiveArrival]);
+  }, [hasGoogleKey, mode, effectiveGpsOrigin, selectedPreset, loadLiveArrival]);
 
   // Gently scroll just enough to bring newly loaded route options into view above
   // the floating mobile bottom nav without losing the user's place on the page.
@@ -349,29 +352,34 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                 <button
                   onClick={() => {
                     pendingScrollToResultsRef.current = true;
+                    setUseGpsOrigin(true);
                     setSelectedPreset(null);
                     setCustomOriginText('');
                     geo.startWatching();
                   }}
                   className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
-                    geo.position && !selectedPreset && !customOriginText.trim()
+                    useGpsOrigin && geo.position
                       ? 'bg-[#123849] text-white border-[#123849]'
                       : 'bg-[#123849]/10 text-[#123849] border-[#123849]/30 hover:bg-[#123849]/15'
                   }`}
                 >
                   <LocateFixed className={`w-3 h-3 ${geo.loading ? 'animate-spin' : ''}`} />
                   <span>
-                    {geo.loading ? 'Locating…' : geo.position ? 'My location' : 'Use my location'}
+                    {geo.loading
+                      ? 'Locating…'
+                      : useGpsOrigin && geo.position
+                        ? 'My location'
+                        : 'Use my location'}
                   </span>
                 </button>
                 {QUICK_ORIGINS.map((preset) => {
-                  const active = !geo.position && selectedPreset?.label === preset.label;
+                  const active = !useGpsOrigin && selectedPreset?.label === preset.label;
                   return (
                     <button
                       key={preset.label}
                       onClick={() => {
                         pendingScrollToResultsRef.current = true;
-                        if (geo.watching) geo.stopWatching();
+                        setUseGpsOrigin(false);
                         setSelectedPreset(preset);
                         setCustomOriginText('');
                       }}
@@ -392,11 +400,13 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                   value={customOriginText}
                   onChange={(e) => {
                     setCustomOriginText(e.target.value);
+                    setUseGpsOrigin(false);
                     setSelectedPreset(null);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && hasGoogleKey && customOriginText.trim()) {
                       pendingScrollToResultsRef.current = true;
+                      setUseGpsOrigin(false);
                       void loadLiveArrival(customOriginText.trim());
                     }
                   }}
@@ -407,6 +417,7 @@ export function TravelTab({ now, geo }: TravelTabProps) {
                   <button
                     onClick={() => {
                       pendingScrollToResultsRef.current = true;
+                      setUseGpsOrigin(false);
                       void loadLiveArrival(customOriginText.trim());
                     }}
                     disabled={liveArrivalLoading}
