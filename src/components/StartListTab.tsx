@@ -140,36 +140,38 @@ export function StartListTab({
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2 px-1">
           <span className="text-[11px] font-medium text-slate-500">
-            {counts.entries} riders
+            {counts.entries} {START_LIST_META.isOfficialFinal ? 'riders' : 'riders to watch'}
             {counts.u23 > 0 ? ` (${counts.u23} U23)` : ''} · {counts.nations} nations
           </span>
-          <div className="inline-flex rounded-xl bg-slate-200/75 p-0.5 text-[11px] font-semibold shrink-0">
-            <button
-              type="button"
-              onClick={() => setSortMode('number')}
-              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                sortMode === 'number'
-                  ? 'bg-white text-slate-950 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Number
-            </button>
-            <button
-              type="button"
-              onClick={() => setSortMode('grid')}
-              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                sortMode === 'grid'
-                  ? 'bg-white text-slate-950 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Start grid
-            </button>
-          </div>
+          {START_LIST_META.isOfficialFinal && (
+            <div className="inline-flex rounded-xl bg-slate-200/75 p-0.5 text-[11px] font-semibold shrink-0">
+              <button
+                type="button"
+                onClick={() => setSortMode('number')}
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  sortMode === 'number'
+                    ? 'bg-white text-slate-950 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Number
+              </button>
+              <button
+                type="button"
+                onClick={() => setSortMode('grid')}
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  sortMode === 'grid'
+                    ? 'bg-white text-slate-950 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Start grid
+              </button>
+            </div>
+          )}
         </div>
 
-        {sortMode === 'grid' ? (
+        {START_LIST_META.isOfficialFinal && sortMode === 'grid' ? (
           <div className="space-y-3">
             {gridRows.map(({ row, riders }) => (
               <div key={row} className="space-y-1">
@@ -260,10 +262,12 @@ function RiderCard({
         className="w-full text-left px-2.5 sm:px-3 py-1.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors cursor-pointer"
       >
         <div className="min-w-0 flex items-center gap-2 sm:gap-2.5 flex-1">
-          <RaceNumberBadge
-            bib={rider.bib}
-            isSubstitute={rider.status === 'substitute'}
-          />
+          {START_LIST_META.isOfficialFinal && (
+            <RaceNumberBadge
+              bib={rider.bib}
+              isSubstitute={rider.status === 'substitute'}
+            />
+          )}
 
           <CountryFlag code={rider.countryCode} name={rider.countryName} />
 
@@ -298,14 +302,16 @@ function RiderCard({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden sm:flex items-center gap-1.5 text-[10.5px] font-medium text-slate-400 tabular-nums">
-            {rider.wcs !== undefined && (
-              <span className="rounded-md bg-slate-100/90 px-1.5 py-0.5 text-slate-600">
-                WCS #{rider.wcs}
-              </span>
-            )}
-            <span>UCI #{rider.uciRank}</span>
-          </div>
+          {START_LIST_META.isOfficialFinal && (
+            <div className="hidden sm:flex items-center gap-1.5 text-[10.5px] font-medium text-slate-400 tabular-nums">
+              {rider.wcs !== undefined && (
+                <span className="rounded-md bg-slate-100/90 px-1.5 py-0.5 text-slate-600">
+                  WCS #{rider.wcs}
+                </span>
+              )}
+              <span>UCI #{rider.uciRank}</span>
+            </div>
+          )}
           <RiderJersey jersey={rider.jersey} />
           <ChevronDown
             className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
@@ -318,50 +324,71 @@ function RiderCard({
       {expanded && (
         <div className="px-3.5 sm:px-4 pb-4 pt-2 border-t border-slate-100 space-y-3 bg-slate-50/40">
           {/* Official UCI Entry Details Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Race number
+          {START_LIST_META.isOfficialFinal ? (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Race number
+                </div>
+                <div className="text-sm font-semibold text-slate-900 tabular-nums">
+                  #{rider.bib}
+                  {rider.status === 'substitute' && (
+                    <span className="ml-1 text-[10.5px] font-medium text-amber-700">Sub</span>
+                  )}
+                </div>
               </div>
-              <div className="text-sm font-semibold text-slate-900 tabular-nums">
-                #{rider.bib}
-                {rider.status === 'substitute' && (
-                  <span className="ml-1 text-[10.5px] font-medium text-amber-700">Sub</span>
-                )}
+              <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  UCI rank
+                </div>
+                <div className="text-sm font-semibold text-slate-900 tabular-nums">
+                  #{rider.uciRank}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  World Cup
+                </div>
+                <div className="text-sm font-semibold text-slate-900 tabular-nums">
+                  {rider.wcs !== undefined ? `#${rider.wcs}` : '—'}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Born
+                </div>
+                <div className="text-sm font-semibold text-slate-900 tabular-nums">
+                  {rider.yob}
+                  {rider.isU23 && (
+                    <span className="ml-1 text-[10.5px] font-medium text-slate-500">U23</span>
+                  )}
+                </div>
               </div>
             </div>
-            <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                UCI rank
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Race number
+                </div>
+                <div className="text-sm font-semibold text-slate-500">TBC</div>
               </div>
-              <div className="text-sm font-semibold text-slate-900 tabular-nums">
-                #{rider.uciRank}
-              </div>
-            </div>
-            <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                World Cup
-              </div>
-              <div className="text-sm font-semibold text-slate-900 tabular-nums">
-                {rider.wcs !== undefined ? `#${rider.wcs}` : '—'}
-              </div>
-            </div>
-            <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Born
-              </div>
-              <div className="text-sm font-semibold text-slate-900 tabular-nums">
-                {rider.yob}
-                {rider.isU23 && (
-                  <span className="ml-1 text-[10.5px] font-medium text-slate-500">U23</span>
-                )}
+              <div className="rounded-xl bg-white border border-slate-200/80 px-2.5 py-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Born
+                </div>
+                <div className="text-sm font-semibold text-slate-900 tabular-nums">{rider.yob}</div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Badges & Jersey Info */}
           <div className="flex flex-wrap items-center gap-1.5">
-            {rider.status === 'confirmed' ? (
+            {!START_LIST_META.isOfficialFinal ? (
+              <span className="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                Provisional contender
+              </span>
+            ) : rider.status === 'confirmed' ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">
                 <CheckCircle2 className="w-3 h-3" />
                 Official entry
