@@ -71,6 +71,7 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
   const poiLayerRef = useRef<L.LayerGroup | null>(null);
   const gpsMarkerRef = useRef<L.Marker | null>(null);
   const gpsCircleRef = useRef<L.Circle | null>(null);
+  const headingAngleRef = useRef<number | null>(null);
 
   const [layerMode, setLayerMode] = useState<LayerMode>('course');
   const [opacity, setOpacity] = useState<number>(1);
@@ -484,12 +485,26 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
     if (!gpsMarkerRef.current) {
       const gpsIcon = L.divIcon({
         className: 'cx-gps-marker',
-        html: `<div style="position:relative;width:18px;height:18px;">
-          <div class="gps-dot-pulse" style="position:absolute;inset:0;border-radius:9999px;background:#3B82F6;"></div>
-          <div style="position:absolute;inset:2px;border-radius:9999px;background:#2563EB;border:2.5px solid #ffffff;box-shadow:0 2px 6px rgba(37,99,235,0.5);"></div>
+        html: `<div style="position:relative;width:52px;height:52px;">
+          <div class="cx-gps-heading" style="position:absolute;inset:0;opacity:0;transform:rotate(0deg);transition:transform 90ms linear,opacity 180ms ease;pointer-events:none;">
+            <svg viewBox="0 0 52 52" width="52" height="52" style="display:block;overflow:visible;">
+              <defs>
+                <radialGradient id="cx-gps-cone" cx="50%" cy="50%" r="50%">
+                  <stop offset="18%" stop-color="#2563EB" stop-opacity="0.42" />
+                  <stop offset="100%" stop-color="#3B82F6" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <path d="M26 26 L11 4 A26 26 0 0 1 41 4 Z" fill="url(#cx-gps-cone)" />
+              <path d="M26 7.5 L31.2 16.5 L26 14.5 L20.8 16.5 Z" fill="#2563EB" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div style="position:absolute;left:17px;top:17px;width:18px;height:18px;">
+            <div class="gps-dot-pulse" style="position:absolute;inset:0;border-radius:9999px;background:#3B82F6;"></div>
+            <div style="position:absolute;inset:2px;border-radius:9999px;background:#2563EB;border:2.5px solid #ffffff;box-shadow:0 2px 6px rgba(37,99,235,0.5);"></div>
+          </div>
         </div>`,
-        iconSize: [18, 18],
-        iconAnchor: [9, 9],
+        iconSize: [52, 52],
+        iconAnchor: [26, 26],
       });
       gpsMarkerRef.current = L.marker(latLng, { icon: gpsIcon, zIndexOffset: 1000 })
         .bindPopup('<strong>Your GPS Location</strong>')
@@ -502,6 +517,31 @@ export function CourseMapTab({ geo }: CourseMapTabProps) {
       map.panTo(latLng, { animate: true });
     }
   }, [geo.position, geo.accuracy, followGps]);
+
+  // Rotate the compass arrow on the blue GPS dot smoothly without rebuilding the marker
+  useEffect(() => {
+    const marker = gpsMarkerRef.current;
+    if (!marker) return;
+    const el = marker.getElement()?.querySelector('.cx-gps-heading') as HTMLElement | null;
+    if (!el) return;
+
+    if (geo.heading === null || Number.isNaN(geo.heading)) {
+      el.style.opacity = '0';
+      headingAngleRef.current = null;
+      return;
+    }
+
+    if (headingAngleRef.current === null) {
+      headingAngleRef.current = geo.heading;
+    } else {
+      const currentMod = ((headingAngleRef.current % 360) + 360) % 360;
+      const delta = ((geo.heading - currentMod + 540) % 360) - 180;
+      headingAngleRef.current += delta;
+    }
+
+    el.style.opacity = '1';
+    el.style.transform = `rotate(${headingAngleRef.current.toFixed(1)}deg)`;
+  }, [geo.heading, geo.position]);
 
   const handleModeChange = (mode: LayerMode) => {
     setLayerMode(mode);

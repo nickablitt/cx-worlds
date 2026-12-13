@@ -253,7 +253,7 @@ export const SCHEDULE: ScheduleItem[] = [
     subtitle: 'UCI Cyclo-cross World Championships (~50 min)',
     category: 'race',
     highlight: true,
-    notes: 'Saturday headline race! Defending 2026 champion: Lucinda Brand (NED). Podium follows at Wellington Hippodrome.',
+    notes: 'Target duration ~50 min — laps to go are calculated and posted at the end of lap 2 from the leader’s lap times, with a bell for the final lap. Defending 2026 champion: Lucinda Brand (NED). Podium follows at Wellington Hippodrome.',
   },
 
   // Sunday 31 January 2027
@@ -332,7 +332,7 @@ export const SCHEDULE: ScheduleItem[] = [
     subtitle: 'UCI Cyclo-cross World Championships (~60 min)',
     category: 'race',
     highlight: true,
-    notes: 'Main event! Defending 2026 champion: Mathieu van der Poel (NED). Rainbow jersey ceremony follows immediately after the finish.',
+    notes: 'Target duration ~60 min — laps to go are calculated and posted at the end of lap 2 from the leader’s lap times, with a bell for the final lap. Defending 2026 champion: Mathieu van der Poel (NED). Rainbow jersey ceremony right after the finish.',
   },
 ];
 

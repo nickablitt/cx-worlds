@@ -3,6 +3,7 @@ import {
   Accessibility,
   AlertTriangle,
   Backpack,
+  Bike,
   ChevronDown,
   CloudRain,
   Dog,
@@ -43,6 +44,63 @@ export function GuideTab() {
 
       {/* Live Race-Day Weather Forecast */}
       <WeatherWidget />
+
+      {/* UCI Cyclo-cross Rules Explained */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+        <div className="flex items-center gap-2 font-display text-[15px] font-medium tracking-[0.005em] text-slate-900">
+          <Bike className="w-4 h-4 text-[#123849]" />
+          UCI cyclo-cross rules at a glance
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-600 leading-relaxed">
+          <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1">
+            <div className="font-semibold text-slate-900">33 mm max tyre width</div>
+            <p>
+              Tyres must measure no wider than <strong>33 mm</strong> inflated (checked with a
+              gauge by commissaires). Spikes and studs are banned, so riders run very low pressures
+              for sand and turf grip.
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1">
+            <div className="font-semibold text-slate-900">Drop bars and no suspension</div>
+            <p>
+              Riders use rigid cyclo-cross bikes with drop handlebars (max 50 cm wide) and a minimum
+              weight of 6.8 kg — no mountain bike bars or suspension forks allowed.
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1">
+            <div className="font-semibold text-slate-900">Pit lane bike swaps</div>
+            <p>
+              Bike changes, wheel swaps, and mechanical help are only allowed inside the{' '}
+              <strong>double-sided pit lane</strong>. Mechanics pressure-wash spare bikes between
+              laps; outside help anywhere else means disqualification.
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1">
+            <div className="font-semibold text-slate-900">Barriers and running sections</div>
+            <p>
+              Man-made barriers (wooden planks) are up to <strong>40 cm high</strong> and 4–6 m
+              apart. Riders may dismount and shoulder their bike at any time — though the top pros
+              often bunny-hop them at full speed.
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1">
+            <div className="font-semibold text-slate-900">Laps set after lap 2</div>
+            <p>
+              Races target a set duration (~40 min Junior, ~50 min U23/Women Elite, ~60 min Men
+              Elite). Commissaires calculate total laps from the leader&apos;s pace and post laps
+              to go at the <strong>end of lap 2</strong>, ringing the bell for the final lap.
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1">
+            <div className="font-semibold text-slate-900">The 80% rule</div>
+            <p>
+              Riders falling behind by <strong>80% of the leader&apos;s lap time</strong> (or about
+              to be lapped) are pulled off in the finish zone and given a ranked finish so leaders
+              keep a clear track.
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* Essential Rules Grid (Official Ostend 2027 FAQ) */}
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">

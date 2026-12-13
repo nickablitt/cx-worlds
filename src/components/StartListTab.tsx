@@ -37,12 +37,27 @@ export function StartListTab({
   const [internalCategory, setInternalCategory] = useState<'men-elite' | 'women-elite'>('women-elite');
   const category = controlledCategory ?? internalCategory;
   const setCategory = onCategoryChange ?? setInternalCategory;
+  const [sortMode, setSortMode] = useState<'number' | 'grid'>('number');
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   const categoryRiders = useMemo(
     () => RIDERS.filter((r) => r.category === category),
     [category]
   );
+
+  const ridersByNumber = useMemo(
+    () => [...categoryRiders].sort((a, b) => a.bib - b.bib),
+    [categoryRiders]
+  );
+
+  const gridRows = useMemo(() => {
+    const sorted = [...categoryRiders].sort((a, b) => a.uciRank - b.uciRank);
+    const rows: { row: number; riders: RiderProfile[] }[] = [];
+    for (let i = 0; i < sorted.length; i += 8) {
+      rows.push({ row: Math.floor(i / 8) + 1, riders: sorted.slice(i, i + 8) });
+    }
+    return rows;
+  }, [categoryRiders]);
 
   const counts = START_LIST_META.counts[category];
 
@@ -121,23 +136,75 @@ export function StartListTab({
         </button>
       </div>
 
-      {/* Rider Count & Cards */}
-      <div className="space-y-1.5">
-        <div className="px-1 text-[11px] font-medium text-slate-500">
-          {counts.entries} riders
-          {counts.u23 > 0 ? ` (${counts.u23} Under 23)` : ''} · {counts.nations} nations
+      {/* Rider Count, Sort Toggle & Cards */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <span className="text-[11px] font-medium text-slate-500">
+            {counts.entries} riders
+            {counts.u23 > 0 ? ` (${counts.u23} U23)` : ''} · {counts.nations} nations
+          </span>
+          <div className="inline-flex rounded-xl bg-slate-200/75 p-0.5 text-[11px] font-semibold shrink-0">
+            <button
+              type="button"
+              onClick={() => setSortMode('number')}
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                sortMode === 'number'
+                  ? 'bg-white text-slate-950 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Number
+            </button>
+            <button
+              type="button"
+              onClick={() => setSortMode('grid')}
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                sortMode === 'grid'
+                  ? 'bg-white text-slate-950 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Start grid
+            </button>
+          </div>
         </div>
 
-        <div className="space-y-1">
-          {categoryRiders.map((rider) => (
-            <RiderCard
-              key={rider.id}
-              rider={rider}
-              expanded={Boolean(expandedIds[rider.id])}
-              onToggle={() => toggleExpand(rider.id)}
-            />
-          ))}
-        </div>
+        {sortMode === 'grid' ? (
+          <div className="space-y-3">
+            {gridRows.map(({ row, riders }) => (
+              <div key={row} className="space-y-1">
+                <div className="flex items-center gap-2 px-1">
+                  <span className="font-display text-[11px] font-semibold uppercase tracking-[0.08em] text-[#123849]">
+                    Row {row}
+                    {row === 1 ? ' · Front row' : ''}
+                  </span>
+                  <span className="h-px flex-1 bg-slate-200/80" />
+                </div>
+                <div className="space-y-1">
+                  {riders.map((rider) => (
+                    <RiderCard
+                      key={rider.id}
+                      rider={rider}
+                      expanded={Boolean(expandedIds[rider.id])}
+                      onToggle={() => toggleExpand(rider.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-1">
+            {ridersByNumber.map((rider) => (
+              <RiderCard
+                key={rider.id}
+                rider={rider}
+                expanded={Boolean(expandedIds[rider.id])}
+                onToggle={() => toggleExpand(rider.id)}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

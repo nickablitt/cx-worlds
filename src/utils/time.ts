@@ -28,9 +28,17 @@ export function isRaceDay(now: Date): boolean {
 }
 
 export function isEventActiveOrAfter(now: Date): boolean {
-  const doorsOpen = raceDayDate('08:30', EVENT_META.dateIso);
-  const endOfWeekend = raceDayDate('23:59', EVENT_META.endDateIso);
-  return now >= doorsOpen && now <= endOfWeekend;
+  // Keep Travel tab on "Getting There" during morning arrivals on each race day;
+  // switch to "Heading Home" once the main afternoon racing starts (12:35 Fri, 13:10 Sat/Sun).
+  const dayWindows: { dateIso: string; startHHMM: string }[] = [
+    { dateIso: '2027-01-29', startHHMM: '12:35' },
+    { dateIso: '2027-01-30', startHHMM: '13:10' },
+    { dateIso: '2027-01-31', startHHMM: '13:10' },
+  ];
+  return dayWindows.some(
+    ({ dateIso, startHHMM }) =>
+      now >= raceDayDate(startHHMM, dateIso) && now <= raceDayDate('23:59', dateIso)
+  );
 }
 
 export function formatTimeHHMM(date: Date): string {

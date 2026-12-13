@@ -80,6 +80,15 @@ export default function App() {
     }
     setTabSlideDir(options?.slideDir ?? null);
     setActiveTab(nextTab);
+    const gc = (
+      window as Window & {
+        goatcounter?: { count?: (opts: { path: string; title?: string }) => void };
+      }
+    ).goatcounter;
+    gc?.count?.({
+      path: `/cx-worlds/${nextTab}`,
+      title: `CX Worlds — ${nextTab}`,
+    });
   };
 
   useEffect(() => {
