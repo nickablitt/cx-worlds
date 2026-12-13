@@ -10,6 +10,7 @@ import {
   Droplets,
   ExternalLink,
   Mail,
+  PlayCircle,
   ShieldAlert,
   Ticket,
   Utensils,
@@ -44,6 +45,41 @@ export function GuideTab() {
 
       {/* Live Race-Day Weather Forecast */}
       <WeatherWidget />
+
+      {/* Course Preview Video */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2 font-display text-[15px] font-medium tracking-[0.005em] text-slate-900">
+              <PlayCircle className="w-4 h-4 text-[#123849]" />
+              Official course recon video
+            </div>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Ostend 2027 course tour with local actor Sebastien Dewaele (from ostend2027.com)
+            </p>
+          </div>
+          <a
+            href="https://www.youtube.com/watch?v=RuuiJIHKIig"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 hover:border-[#123849]/40 hover:bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-[#123849] shrink-0 transition-colors"
+          >
+            <span>YouTube</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+        <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-200/80 bg-slate-900">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/RuuiJIHKIig?rel=0"
+            title="2027 UCI Cyclo-cross World Championships Ostend — Official Course Recon"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+            className="absolute inset-0 h-full w-full"
+          />
+        </div>
+      </section>
 
       {/* UCI Cyclo-cross Rules Explained */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
